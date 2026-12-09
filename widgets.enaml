@@ -1,0 +1,4 @@
+from web.components.api import Tag, set_default
+
+class Main(Tag):
+    tag = set_default("main")
