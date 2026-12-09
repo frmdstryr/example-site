@@ -3,7 +3,9 @@ from web.core.api import Block, Conditional, Looper
 
 
 enamldef BasePage(Html): page:
+    attr request
     attr title = "North & Pine"
+    alias content
     Head:
         Meta:
             attrs = {"charset": "utf-8"}
