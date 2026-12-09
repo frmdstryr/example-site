@@ -1,0 +1,256 @@
+from web.components.api import *
+from web.core.api import Block, Looper
+
+
+# Shared site chrome. The page-specific content is inserted as Enaml nodes in
+# the content block below.
+enamldef BasePage(Html): page:
+    attr title = "North & Pine"
+    Head:
+        Meta:
+            attrs = {"charset": "utf-8"}
+        Meta:
+            attrs = {"name": "viewport", "content": "width=device-width, initial-scale=1"}
+        Title:
+            text << page.title + " | North & Pine"
+        Link:
+            rel = "stylesheet"
+            href = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        Link:
+            rel = "stylesheet"
+            href = "/static/css/site.css"
+    Body:
+        Nav:
+            cls = "navbar navbar-expand-lg bg-white border-bottom sticky-top"
+            Div:
+                cls = "container"
+                A:
+                    cls = "navbar-brand fw-bold"
+                    href = "/"
+                    text = "NORTH & PINE"
+                Button:
+                    cls = "navbar-toggler"
+                    attrs = {"type": "button", "data-bs-toggle": "collapse", "data-bs-target": "#mainNav", "aria-controls": "mainNav", "aria-label": "Toggle navigation"}
+                    Span:
+                        cls = "navbar-toggler-icon"
+                Div:
+                    cls = "collapse navbar-collapse"
+                    id = "mainNav"
+                    Ul:
+                        cls = "navbar-nav mx-auto"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/shop"
+                                text = "Shop"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/shop?category=Accessories"
+                                text = "Accessories"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/shop?category=Electronics"
+                                text = "Electronics"
+                    A:
+                        cls = "btn btn-outline-dark"
+                        href = "/cart"
+                        text = "Cart"
+        Block: content:
+            pass
+        Footer:
+            cls = "border-top py-4 mt-auto"
+            Div:
+                cls = "container d-flex justify-content-between"
+                Span:
+                    text = "North & Pine"
+                Span:
+                    cls = "text-secondary"
+                    text = "© 2026"
+        Script:
+            src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+
+
+enamldef CatalogPage(BasePage): page:
+    attr products: list = []
+    attr featured = False
+    Block:
+        block = parent.content
+        Conditional:
+            condition << page.featured
+            Section:
+                cls = "hero bg-dark text-white py-5 mb-5"
+                Div:
+                    cls = "container py-4"
+                    Span:
+                        cls = "badge text-bg-warning mb-3"
+                        text = "The new collection"
+                    H1:
+                        cls = "display-4 fw-bold"
+                        text = "Designed for everyday life"
+                    P:
+                        cls = "lead col-lg-7"
+                        text = "Thoughtful essentials, practical details, and modern style."
+                    A:
+                        cls = "btn btn-light btn-lg"
+                        href = "/shop"
+                        text = "Shop the collection"
+        Main:
+            cls = "container pb-5"
+            Div:
+                cls = "d-flex justify-content-between align-items-end mb-4"
+                Div:
+                    P:
+                        cls = "text-uppercase text-secondary small mb-1"
+                        text = "Curated selection"
+                    H2:
+                        cls = "h2 mb-0"
+                        text << page.title
+                A:
+                    cls = "text-dark"
+                    href = "/shop"
+                    text = "View all"
+            Div:
+                cls = "row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4"
+                Looper:
+                    iterable << page.products
+                    Div:
+                        cls = "col"
+                        Article:
+                            cls = "card h-100 border-0 shadow-sm product-card"
+                            A:
+                                cls = "product-image-link"
+                                href = "/products/%s" % loop_item["id"]
+                                Img:
+                                    cls = "card-img-top"
+                                    src = loop_item["image"]
+                                    alt = loop_item["name"]
+                            Div:
+                                cls = "card-body"
+                                Div:
+                                    cls = "text-secondary small mb-1"
+                                    text = loop_item["category"]
+                                H3:
+                                    cls = "h5 card-title"
+                                    A:
+                                        cls = "link-dark text-decoration-none"
+                                        href = "/products/%s" % loop_item["id"]
+                                        text = loop_item["name"]
+                                Div:
+                                    cls = "d-flex justify-content-between align-items-center"
+                                    Strong:
+                                        text = "$%.2f" % loop_item["price"]
+                                    A:
+                                        cls = "btn btn-outline-dark btn-sm"
+                                        href = "/products/%s" % loop_item["id"]
+                                        text = "View"
+
+
+enamldef ProductPage(BasePage): page:
+    attr product: dict = {}
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            Nav:
+                attrs = {"aria-label": "breadcrumb"}
+                Ol:
+                    cls = "breadcrumb"
+                    Li:
+                        cls = "breadcrumb-item"
+                        A:
+                            href = "/shop"
+                            text = "Shop"
+                    Li:
+                        cls = "breadcrumb-item active"
+                        attrs = {"aria-current": "page"}
+                        text << page.product["name"]
+            Div:
+                cls = "row g-5 align-items-start"
+                Div:
+                    cls = "col-lg-7"
+                    Img:
+                        cls = "img-fluid rounded-3 shadow-sm w-100 product-detail-image"
+                        src << page.product["image"]
+                        alt << page.product["name"]
+                Div:
+                    cls = "col-lg-5"
+                    Div:
+                        cls = "text-secondary text-uppercase small mb-2"
+                        text << page.product["category"]
+                    H1:
+                        cls = "display-5 fw-bold"
+                        text << page.product["name"]
+                    P:
+                        cls = "fs-3"
+                        text << "$%.2f" % page.product["price"]
+                    P:
+                        cls = "text-secondary mb-4"
+                        text << page.product["description"]
+                    Button:
+                        cls = "btn btn-dark btn-lg w-100"
+                        attrs = {"type": "button"}
+                        text = "Add to cart"
+
+
+enamldef CartPage(BasePage): page:
+    attr items: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "mb-4"
+                text = "Shopping cart"
+            Div:
+                cls = "row g-5"
+                Div:
+                    cls = "col-lg-8"
+                    Conditional:
+                        condition << bool(page.items)
+                        Looper:
+                            iterable << page.items
+                            Div:
+                                cls = "d-flex align-items-center border-bottom py-3"
+                                Img:
+                                    cls = "rounded object-fit-cover me-3 cart-image"
+                                    src = loop_item["image"]
+                                    alt = loop_item["name"]
+                                Div:
+                                    cls = "flex-grow-1"
+                                    H2:
+                                        cls = "h6 mb-1"
+                                        text = loop_item["name"]
+                                    Span:
+                                        cls = "text-secondary"
+                                        text = "Qty: %s" % loop_item["quantity"]
+                                Strong:
+                                    text = "$%.2f" % (loop_item["price"] * loop_item["quantity"])
+                    Conditional:
+                        condition << not bool(page.items)
+                        P:
+                            cls = "text-secondary"
+                            text = "Your cart is empty."
+                Aside:
+                    cls = "col-lg-4"
+                    Div:
+                        cls = "card border-0 bg-light"
+                        Div:
+                            cls = "card-body"
+                            H2:
+                                cls = "h5"
+                                text = "Order summary"
+                            Div:
+                                cls = "d-flex justify-content-between fs-5 mb-3"
+                                Span:
+                                    text = "Total"
+                                Strong:
+                                    text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
+                            Button:
+                                cls = "btn btn-dark w-100"
+                                attrs = {"type": "button", "disabled": "disabled"}
+                                text = "Checkout"
