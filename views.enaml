@@ -1,9 +1,7 @@
 from web.components.api import *
-from web.core.api import Block, Looper
+from web.core.api import Block, Conditional, Looper
 
 
-# Shared site chrome. The page-specific content is inserted as Enaml nodes in
-# the content block below.
 enamldef BasePage(Html): page:
     attr title = "North & Pine"
     Head:
@@ -48,31 +46,86 @@ enamldef BasePage(Html): page:
                             cls = "nav-item"
                             A:
                                 cls = "nav-link"
-                                href = "/shop?category=Accessories"
+                                href = "/category/Accessories"
                                 text = "Accessories"
                         Li:
                             cls = "nav-item"
                             A:
                                 cls = "nav-link"
-                                href = "/shop?category=Electronics"
+                                href = "/category/Electronics"
                                 text = "Electronics"
-                    A:
-                        cls = "btn btn-outline-dark"
-                        href = "/cart"
-                        text = "Cart"
+                    Div:
+                        cls = "d-flex gap-2"
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/account"
+                            text = "Account"
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/cart"
+                            text = "Cart"
         Block: content:
             pass
         Footer:
             cls = "border-top py-4 mt-auto"
             Div:
-                cls = "container d-flex justify-content-between"
-                Span:
-                    text = "North & Pine"
-                Span:
-                    cls = "text-secondary"
-                    text = "© 2026"
+                cls = "container d-flex flex-wrap justify-content-between gap-3"
+                Div:
+                    Span:
+                        text = "North & Pine"
+                    Span:
+                        cls = "text-secondary ms-3"
+                        text = "© 2026"
+                Nav:
+                    cls = "d-flex gap-3"
+                    A:
+                        href = "/delivery"
+                        text = "Delivery & returns"
+                    A:
+                        href = "/faq"
+                        text = "FAQ"
+                    A:
+                        href = "/contact"
+                        text = "Contact"
         Script:
             src = "https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"
+
+
+enamldef ProductGrid(Div): grid:
+    attr products: list = []
+    cls = "row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+    Looper:
+        iterable << grid.products
+        Div:
+            cls = "col"
+            Article:
+                cls = "card h-100 border-0 shadow-sm product-card"
+                A:
+                    cls = "product-image-link"
+                    href = "/products/%s" % loop_item["id"]
+                    Img:
+                        cls = "card-img-top"
+                        src = loop_item["image"]
+                        alt = loop_item["name"]
+                Div:
+                    cls = "card-body"
+                    Div:
+                        cls = "text-secondary small mb-1"
+                        text = loop_item["category"]
+                    H3:
+                        cls = "h5 card-title"
+                        A:
+                            cls = "link-dark text-decoration-none"
+                            href = "/products/%s" % loop_item["id"]
+                            text = loop_item["name"]
+                    Div:
+                        cls = "d-flex justify-content-between align-items-center"
+                        Strong:
+                            text = "$%.2f" % loop_item["price"]
+                        A:
+                            cls = "btn btn-outline-dark btn-sm"
+                            href = "/products/%s" % loop_item["id"]
+                            text = "View"
 
 
 enamldef CatalogPage(BasePage): page:
@@ -101,53 +154,18 @@ enamldef CatalogPage(BasePage): page:
                         text = "Shop the collection"
         Main:
             cls = "container pb-5"
-            Div:
-                cls = "d-flex justify-content-between align-items-end mb-4"
-                Div:
-                    P:
-                        cls = "text-uppercase text-secondary small mb-1"
-                        text = "Curated selection"
-                    H2:
-                        cls = "h2 mb-0"
-                        text << page.title
-                A:
-                    cls = "text-dark"
-                    href = "/shop"
-                    text = "View all"
-            Div:
-                cls = "row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4"
-                Looper:
-                    iterable << page.products
-                    Div:
-                        cls = "col"
-                        Article:
-                            cls = "card h-100 border-0 shadow-sm product-card"
-                            A:
-                                cls = "product-image-link"
-                                href = "/products/%s" % loop_item["id"]
-                                Img:
-                                    cls = "card-img-top"
-                                    src = loop_item["image"]
-                                    alt = loop_item["name"]
-                            Div:
-                                cls = "card-body"
-                                Div:
-                                    cls = "text-secondary small mb-1"
-                                    text = loop_item["category"]
-                                H3:
-                                    cls = "h5 card-title"
-                                    A:
-                                        cls = "link-dark text-decoration-none"
-                                        href = "/products/%s" % loop_item["id"]
-                                        text = loop_item["name"]
-                                Div:
-                                    cls = "d-flex justify-content-between align-items-center"
-                                    Strong:
-                                        text = "$%.2f" % loop_item["price"]
-                                    A:
-                                        cls = "btn btn-outline-dark btn-sm"
-                                        href = "/products/%s" % loop_item["id"]
-                                        text = "View"
+            H1:
+                cls = "h2 mb-4"
+                text << page.title
+            Conditional:
+                condition << bool(page.products)
+                ProductGrid:
+                    products << page.products
+            Conditional:
+                condition << not bool(page.products)
+                P:
+                    cls = "alert alert-light"
+                    text = "No products found in this collection."
 
 
 enamldef ProductPage(BasePage): page:
@@ -167,7 +185,6 @@ enamldef ProductPage(BasePage): page:
                             text = "Shop"
                     Li:
                         cls = "breadcrumb-item active"
-                        attrs = {"aria-current": "page"}
                         text << page.product["name"]
             Div:
                 cls = "row g-5 align-items-start"
@@ -191,10 +208,21 @@ enamldef ProductPage(BasePage): page:
                     P:
                         cls = "text-secondary mb-4"
                         text << page.product["description"]
-                    Button:
-                        cls = "btn btn-dark btn-lg w-100"
-                        attrs = {"type": "button"}
-                        text = "Add to cart"
+                    Div:
+                        cls = "d-flex gap-2"
+                        Button:
+                            cls = "btn btn-dark btn-lg flex-grow-1"
+                            attrs = {"type": "button"}
+                            text = "Add to cart"
+                        A:
+                            cls = "btn btn-outline-dark btn-lg"
+                            href = "/favorites"
+                            text = "♡"
+                    P:
+                        cls = "small text-secondary mt-3"
+                        A:
+                            href = "/delivery"
+                            text = "Delivery and returns information"
 
 
 enamldef CartPage(BasePage): page:
@@ -250,7 +278,483 @@ enamldef CartPage(BasePage): page:
                                     text = "Total"
                                 Strong:
                                     text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
-                            Button:
+                            A:
                                 cls = "btn btn-dark w-100"
-                                attrs = {"type": "button", "disabled": "disabled"}
-                                text = "Checkout"
+                                href = "/checkout"
+                                text = "Continue to checkout"
+
+
+enamldef InfoPage(BasePage): page:
+    attr heading = "Information"
+    attr intro = ""
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "lead text-secondary mb-4"
+                text << page.intro
+
+
+enamldef AboutPage(InfoPage): page:
+    attr heading = "Good things, made for everyday"
+    attr intro = "North & Pine is a small edit of considered essentials for the way you live, work, and get out into the world."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "lead text-secondary"
+                text << page.intro
+            Section:
+                cls = "row g-4 mt-3"
+                Div:
+                    cls = "col-md-6"
+                    H2:
+                        cls = "h4"
+                        text = "Buy less, choose well"
+                    P:
+                        text = "We focus on useful design, reliable materials, and versatile pieces that earn their place in your everyday routine."
+                Div:
+                    cls = "col-md-6"
+                    H2:
+                        cls = "h4"
+                        text = "A thoughtful experience"
+                    P:
+                        text = "From clear product details to helpful delivery support, we aim to make shopping straightforward and personal."
+
+
+enamldef DeliveryPage(InfoPage): page:
+    attr heading = "Delivery & returns"
+    attr intro = "Helpful details for getting your order and making sure it is right for you."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "lead text-secondary mb-4"
+                text << page.intro
+            H2:
+                cls = "h4 mt-4"
+                text = "Shipping"
+            P:
+                text = "Orders are typically prepared within 1–2 business days. Delivery estimates and costs are shown at checkout. Tracking details are sent when an order ships."
+            H2:
+                cls = "h4 mt-4"
+                text = "Returns"
+            P:
+                text = "Unused items may be returned in their original condition within 30 days of delivery. Contact our team before sending a return so we can help with the next steps."
+            A:
+                cls = "btn btn-outline-dark mt-2"
+                href = "/contact"
+                text = "Ask us about an order"
+
+
+enamldef FaqPage(InfoPage): page:
+    attr heading = "Frequently asked questions"
+    attr intro = "Quick answers about shopping with North & Pine."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "lead text-secondary mb-4"
+                text << page.intro
+            Details:
+                cls = "faq-item border rounded p-3 mb-3"
+                Summary:
+                    cls = "fw-semibold"
+                    text = "How can I track my order?"
+                P:
+                    cls = "mt-3 mb-0"
+                    text = "Use the tracking link in your shipping confirmation email. If you need help, contact us with your order number."
+            Details:
+                cls = "faq-item border rounded p-3 mb-3"
+                Summary:
+                    cls = "fw-semibold"
+                    text = "What is your return policy?"
+                P:
+                    cls = "mt-3 mb-0"
+                    text = "Unused items can be returned within 30 days. See our delivery and returns page for details."
+            Details:
+                cls = "faq-item border rounded p-3 mb-3"
+                Summary:
+                    cls = "fw-semibold"
+                    text = "Can I change or cancel an order?"
+                P:
+                    cls = "mt-3 mb-0"
+                    text = "Contact us as soon as possible. We will do our best to help before the order is dispatched."
+            Details:
+                cls = "faq-item border rounded p-3 mb-3"
+                Summary:
+                    cls = "fw-semibold"
+                    text = "How do I reach customer support?"
+                P:
+                    cls = "mt-3 mb-0"
+                    text = "Send a message from our contact page and our team will get back to you."
+
+
+enamldef ContactPage(InfoPage): page:
+    attr heading = "We’re here to help"
+    attr intro = "Questions about a product, delivery, or an order? Send us a note and our team will be in touch."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "lead text-secondary mb-4"
+                text << page.intro
+            Form:
+                action = "mailto:hello@northandpine.example"
+                method = "post"
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "contact-name"}
+                        text = "Name"
+                    Input:
+                        cls = "form-control"
+                        id = "contact-name"
+                        name = "name"
+                        type = "text"
+                        attrs = {"required": "required"}
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "contact-email"}
+                        text = "Email"
+                    Input:
+                        cls = "form-control"
+                        id = "contact-email"
+                        name = "email"
+                        type = "email"
+                        attrs = {"required": "required"}
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "contact-message"}
+                        text = "Message"
+                    Textarea:
+                        cls = "form-control"
+                        id = "contact-message"
+                        name = "message"
+                        rows = "5"
+                Button:
+                    cls = "btn btn-dark"
+                    type = "submit"
+                    text = "Send message"
+            P:
+                cls = "small text-secondary mt-3"
+                text = "Demo form: connect this page to a backend mail or support service before production."
+
+
+enamldef AccountPage(InfoPage): page:
+    attr heading = "Welcome back"
+    attr intro = "Sign in to review orders, manage your details, and save your favorite finds."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "text-secondary mb-4"
+                text << page.intro
+            Form:
+                action = "#"
+                method = "post"
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "account-email"}
+                        text = "Email address"
+                    Input:
+                        cls = "form-control"
+                        id = "account-email"
+                        name = "email"
+                        type = "email"
+                        attrs = {"required": "required"}
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "account-password"}
+                        text = "Password"
+                    Input:
+                        cls = "form-control"
+                        id = "account-password"
+                        name = "password"
+                        type = "password"
+                        attrs = {"required": "required"}
+                Button:
+                    cls = "btn btn-dark"
+                    type = "submit"
+                    text = "Sign in"
+            P:
+                cls = "small text-secondary mt-3"
+                text = "Demo only: authentication is not connected."
+
+
+enamldef FavoritesPage(BasePage): page:
+    attr products: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Saved items"
+            ProductGrid:
+                products << page.products
+
+
+enamldef ComparePage(BasePage): page:
+    attr products: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Compare products"
+            Div:
+                cls = "table-responsive"
+                Table:
+                    cls = "table table-bordered align-middle"
+                    THead:
+                        Tr:
+                            Th:
+                                scope = "row"
+                                text = "Product"
+                            Looper:
+                                iterable << page.products
+                                Th:
+                                    Img:
+                                        cls = "compare-image d-block mb-2"
+                                        src = loop_item["image"]
+                                        alt = loop_item["name"]
+                                    A:
+                                        href = "/products/%s" % loop_item["id"]
+                                        text = loop_item["name"]
+                    TBody:
+                        Tr:
+                            Th:
+                                scope = "row"
+                                text = "Price"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = "$%.2f" % loop_item["price"]
+                        Tr:
+                            Th:
+                                scope = "row"
+                                text = "Category"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = loop_item["category"]
+                        Tr:
+                            Th:
+                                scope = "row"
+                                text = "Details"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = loop_item["description"]
+
+
+enamldef CheckoutPage(BasePage): page:
+    attr items: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Checkout"
+            Div:
+                cls = "row g-5"
+                Div:
+                    cls = "col-lg-7"
+                    H2:
+                        cls = "h4 mb-3"
+                        text = "Shipping information"
+                    Form:
+                        action = "#"
+                        method = "post"
+                        Div:
+                            cls = "row g-3"
+                            Div:
+                                cls = "col-sm-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-first-name"}
+                                    text = "First name"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-first-name"
+                                    name = "first_name"
+                                    type = "text"
+                            Div:
+                                cls = "col-sm-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-last-name"}
+                                    text = "Last name"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-last-name"
+                                    name = "last_name"
+                                    type = "text"
+                            Div:
+                                cls = "col-12"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-email"}
+                                    text = "Email"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-email"
+                                    name = "email"
+                                    type = "email"
+                            Div:
+                                cls = "col-12"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-address"}
+                                    text = "Address"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-address"
+                                    name = "address"
+                                    type = "text"
+                            Div:
+                                cls = "col-md-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-city"}
+                                    text = "City"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-city"
+                                    name = "city"
+                                    type = "text"
+                            Div:
+                                cls = "col-md-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-postal"}
+                                    text = "Postal code"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-postal"
+                                    name = "postal_code"
+                                    type = "text"
+                        Button:
+                            cls = "btn btn-dark btn-lg mt-4"
+                            type = "submit"
+                            text = "Place order"
+                    P:
+                        cls = "small text-secondary mt-3"
+                        text = "Demo checkout only. No order or payment is processed."
+                Aside:
+                    cls = "col-lg-5"
+                    Div:
+                        cls = "card border-0 bg-light"
+                        Div:
+                            cls = "card-body"
+                            H2:
+                                cls = "h5"
+                                text = "Order summary"
+                            Looper:
+                                iterable << page.items
+                                Div:
+                                    cls = "d-flex justify-content-between border-bottom py-2"
+                                    Span:
+                                        text = "%s × %s" % (loop_item["name"], loop_item["quantity"])
+                                    Strong:
+                                        text = "$%.2f" % (loop_item["price"] * loop_item["quantity"])
+                            Div:
+                                cls = "d-flex justify-content-between fs-5 mt-3"
+                                Span:
+                                    text = "Total"
+                                Strong:
+                                    text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
+
+
+enamldef BlogPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text = "The North & Pine journal"
+            P:
+                cls = "lead text-secondary mb-4"
+                text = "Notes on thoughtful design, everyday rituals, and caring for the things you keep."
+            Article:
+                cls = "border-bottom py-4"
+                Span:
+                    cls = "text-secondary small"
+                    text = "FIELD NOTES · 5 MIN READ"
+                H2:
+                    cls = "h3 mt-2"
+                    A:
+                        cls = "link-dark text-decoration-none"
+                        href = "/journal#buy-less"
+                        text = "A little more thought in the things we choose"
+                P:
+                    cls = "text-secondary"
+                    text = "A short guide to choosing versatile pieces and making them part of everyday life."
+            Article:
+                cls = "border-bottom py-4"
+                Span:
+                    cls = "text-secondary small"
+                    text = "CARE GUIDE · 3 MIN READ"
+                H2:
+                    cls = "h3 mt-2"
+                    text = "Make your everyday essentials last"
+                P:
+                    cls = "text-secondary"
+                    text = "Simple care habits can help the products you love stay useful for longer."
+
+
+enamldef NotFoundPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 text-center"
+            P:
+                cls = "display-1 fw-bold"
+                text = "404"
+            H1:
+                cls = "h2"
+                text = "We couldn’t find that page"
+            P:
+                cls = "text-secondary mb-4"
+                text = "The link may be out of date, or the page may have moved."
+            A:
+                cls = "btn btn-dark"
+                href = "/"
+                text = "Back to the store"

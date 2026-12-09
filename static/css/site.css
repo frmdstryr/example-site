@@ -1,3 +1,7 @@
+.content-narrow {
+    max-width: 960px;
+}
+
 body {
     min-height: 100vh;
     display: flex;
@@ -33,6 +37,16 @@ body {
     height: 96px;
 }
 
+.compare-image {
+    width: 140px;
+    height: 120px;
+    object-fit: cover;
+}
+
 .hero {
     background-image: linear-gradient(90deg, rgba(0, 0, 0, .7), rgba(0, 0, 0, .15));
+}
+
+.faq-item summary {
+    cursor: pointer;
 }

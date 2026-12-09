@@ -1,2 +1,2 @@
 sanic>=24.6,<26
- enaml-web==0.12.3
+enaml-web==0.12.3
