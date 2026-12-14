@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta
 import os
 import enaml
 from sanic import Sanic, response
@@ -7,8 +8,10 @@ from atomdb.sql import SQLModelManager
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from website import settings
+from website.auth import DUMMY_PASSWORD_HASH, verify_password
 from website.models.category import Category
 from website.models.product import Product
+from website.models.user import User, UserSession
 
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
@@ -83,6 +86,8 @@ PRODUCTS = [
 ]
 
 CART = {1: 1, 3: 1}
+SESSION_COOKIE = "north_pine_session"
+SESSION_LIFETIME = timedelta(days=14)
 
 
 def cart_items():
@@ -95,6 +100,35 @@ def cart_items():
 
 def render(view):
     return response.html(view.render())
+
+
+async def revoke_session(session_id):
+    if not session_id:
+        return
+    sessions = await UserSession.objects.filter(id=session_id)
+    if sessions:
+        await sessions[0].delete()
+
+
+async def get_session_user(request):
+    session_id = request.cookies.get(SESSION_COOKIE)
+    if not session_id:
+        return None
+
+    sessions = await UserSession.objects.filter(id=session_id)
+    if not sessions:
+        return None
+
+    session = sessions[0]
+    if datetime.now() - session.created > SESSION_LIFETIME:
+        await session.delete()
+        return None
+
+    user = session.user
+    if not user.enabled:
+        await session.delete()
+        return None
+    return user
 
 
 async def prepare_products(products):
@@ -189,7 +223,44 @@ async def contact(request):
 
 @app.get("/customer/account/login/")
 async def customer_login(request):
+    if await get_session_user(request):
+        return response.redirect("/customer/account/")
     return render(CustomerLoginPage(title="Sign in"))
+
+
+@app.post("/customer/account/login/")
+async def customer_login_submit(request):
+    email = request.form.get("email", "").strip().lower()
+    password = request.form.get("password", "")
+    users = await User.objects.filter(email=email) if email else []
+    user = users[0] if users else None
+    password_hash = (
+        user.hashed_password
+        if user and user.hashed_password
+        else DUMMY_PASSWORD_HASH
+    )
+    password_valid = verify_password(password, password_hash)
+
+    if not user or not user.enabled or not password_valid:
+        page = CustomerLoginPage(
+            title="Sign in",
+            error_message="The email address or password is incorrect.",
+        )
+        return response.html(page.render(request=request), status=401)
+
+    await revoke_session(request.cookies.get(SESSION_COOKIE))
+    session = await UserSession.objects.create(user=user)
+    result = response.redirect("/customer/account/")
+    result.cookies.add_cookie(
+        SESSION_COOKIE,
+        session.id,
+        path="/",
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        httponly=True,
+        secure=request.scheme == "https",
+        samesite="Lax",
+    )
+    return result
 
 
 @app.get("/customer/account/forgot-password/")
@@ -204,12 +275,35 @@ async def customer_create_account(request):
 
 @app.get("/customer/account/logout/")
 async def customer_logout(request):
+    if await get_session_user(request):
+        return response.redirect("/customer/account/")
     return render(CustomerLogoutPage(title="Signed out"))
+
+
+@app.post("/customer/account/logout/")
+async def customer_logout_submit(request):
+    session_id = request.cookies.get(SESSION_COOKIE)
+    await revoke_session(session_id)
+
+    result = response.redirect("/customer/account/logout/")
+    result.cookies.delete_cookie(SESSION_COOKIE, path="/")
+    return result
 
 
 @app.get("/customer/account/")
 async def customer_account(request):
-    return render(CustomerAccountPage(title="My account"))
+    user = await get_session_user(request)
+    if not user:
+        result = response.redirect("/customer/account/login/")
+        if request.cookies.get(SESSION_COOKIE):
+            result.cookies.delete_cookie(SESSION_COOKIE, path="/")
+        return result
+    page = CustomerAccountPage(
+        title="My account",
+        user_name=user.name,
+        user_email=user.email,
+    )
+    return response.html(page.render(request=request))
 
 
 @app.get("/favorites")

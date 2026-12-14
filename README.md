@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python -m website.app
 ```
 
-Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Cart data remains in-memory demo data, and account, contact, and checkout forms are templates only and do not submit orders or process payments.
+Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Login and logout use enabled `User` records and database-backed sessions. User password hashes must be generated with `website.auth.hash_password`; account creation and password reset are still mockups. Cart data remains in-memory demo data, and contact and checkout forms do not submit orders or process payments.
 
 ## Load example products
 
@@ -30,11 +30,11 @@ By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `
 - `/products/<slug>` — product details
 - `/cart` and `/checkout` — cart and checkout flow mockups
 - `/favorites` and `/compare` — saved items and product comparison
-- `/customer/account/login/` — sign-in form mockup
+- `/customer/account/login/` — sign-in form
 - `/customer/account/create/` — account registration form mockup
 - `/customer/account/forgot-password/` — password reset form mockup
-- `/customer/account/logout/` — signed-out confirmation
-- `/customer/account/` — account overview with sample details and recent orders
+- `/customer/account/logout/` — signed-out confirmation and session revocation
+- `/customer/account/` — signed-in account overview with sample order/address details
 - `/about`, `/delivery`, `/faq`, `/contact` — store information pages
 - `/journal` — editorial/blog page
 - Unknown routes — enaml-web 404 page

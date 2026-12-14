@@ -24,7 +24,7 @@ class User(SQLModel):
     hashed_password = Bytes()
     default_shipping_address = ForwardInstance(_get_address)
     default_billing_address = ForwardInstance(_get_address)
-    created = Typed(datetime, datetime.now)
+    created = Typed(datetime, factory=datetime.now)
     addresses = Relation(_get_address)
     orders = Relation(_get_order)
     carts = Relation(_get_cart)
@@ -38,7 +38,7 @@ class UserSession(SQLModel):
     id = Str().tag(primary_key=True, length=36)
     user = Typed(User).tag(nullable=False)
     data = Dict()
-    created = Typed(datetime, datetime.now)
+    created = Typed(datetime, factory=datetime.now)
 
     def _default_id(self):
         return uuid.uuid4().hex

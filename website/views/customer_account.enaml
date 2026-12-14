@@ -1,8 +1,9 @@
 from web.components.api import *
-from web.core.api import Block
+from web.core.api import Block, Conditional
 from .base import BasePage
 
 enamldef CustomerLoginPage(BasePage): page:
+    attr error_message = ""
     Block:
         block = parent.content
         Main:
@@ -22,8 +23,14 @@ enamldef CustomerLoginPage(BasePage): page:
                         Div:
                             cls = "card-body p-4 p-md-5"
                             Form:
-                                action = "#"
+                                action = "/customer/account/login/"
                                 method = "post"
+                                Conditional:
+                                    condition << bool(page.error_message)
+                                    Div:
+                                        cls = "alert alert-danger"
+                                        attrs = {"role": "alert"}
+                                        text << page.error_message
                                 Div:
                                     cls = "mb-3"
                                     Label:
@@ -54,13 +61,13 @@ enamldef CustomerLoginPage(BasePage): page:
                                         cls = "small link-dark"
                                         href = "/customer/account/forgot-password/"
                                         text = "Forgot your password?"
-                                A:
+                                Button:
                                     cls = "btn btn-dark w-100"
-                                    href = "/customer/account/"
+                                    type = "submit"
                                     text = "Sign in"
                             P:
                                 cls = "small text-secondary mt-3 mb-0"
-                                text = "Demo only: account sign-in is not connected."
+                                text = "Sign in with an enabled North & Pine account."
                     Div:
                         cls = "text-center mt-4"
                         H2:
@@ -285,6 +292,8 @@ enamldef CustomerLogoutPage(BasePage): page:
 
 
 enamldef CustomerAccountPage(BasePage): page:
+    attr user_name = ""
+    attr user_email = ""
     Block:
         block = parent.content
         Main:
@@ -297,11 +306,14 @@ enamldef CustomerAccountPage(BasePage): page:
                         text = "Your account"
                     H1:
                         cls = "display-6 fw-bold mb-0"
-                        text = "Hello, Alex"
-                A:
-                    cls = "btn btn-outline-dark btn-sm"
-                    href = "/customer/account/logout/"
-                    text = "Sign out"
+                        text << "Hello, " + page.user_name
+                Form:
+                    action = "/customer/account/logout/"
+                    method = "post"
+                    Button:
+                        cls = "btn btn-outline-dark btn-sm"
+                        type = "submit"
+                        text = "Sign out"
             Div:
                 cls = "row g-4"
                 Div:
@@ -321,10 +333,10 @@ enamldef CustomerAccountPage(BasePage): page:
                                     text = "Edit"
                             P:
                                 cls = "mb-1 fw-semibold"
-                                text = "Alex Morgan"
+                                text << page.user_name
                             P:
                                 cls = "text-secondary mb-3"
-                                text = "alex.morgan@example.com"
+                                text << page.user_email
                             A:
                                 cls = "small link-dark"
                                 href = "#change-password"
@@ -463,4 +475,4 @@ enamldef CustomerAccountPage(BasePage): page:
                                                     text = "View"
             P:
                 cls = "small text-secondary mt-4 mb-0"
-                text = "Demo account information and orders are sample content only."
+                text = "Recent order history and address details are sample content only."
