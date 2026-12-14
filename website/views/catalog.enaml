@@ -13,29 +13,36 @@ enamldef ProductGrid(Div): grid:
                 cls = "card h-100 border-0 shadow-sm product-card"
                 A:
                     cls = "product-image-link"
-                    href = "/products/%s" % loop_item["id"]
-                    Img:
-                        cls = "card-img-top"
-                        src = loop_item["image"]
-                        alt = loop_item["name"]
+                    href = "/products/%s" % loop_item.slug
+                    Conditional:
+                        condition << bool(loop_item.images)
+                        Img:
+                            cls = "card-img-top"
+                            src = loop_item.images[0].url
+                            alt = loop_item.name
+                    Conditional:
+                        condition << not bool(loop_item.images)
+                        Div:
+                            cls = "card-img-top bg-light d-flex align-items-center justify-content-center text-secondary"
+                            text = "Image coming soon"
                 Div:
                     cls = "card-body"
                     Div:
                         cls = "text-secondary small mb-1"
-                        text = loop_item["category"]
+                        text = ", ".join(category.name for category in loop_item.categories)
                     H3:
                         cls = "h5 card-title"
                         A:
                             cls = "link-dark text-decoration-none"
-                            href = "/products/%s" % loop_item["id"]
-                            text = loop_item["name"]
+                            href = "/products/%s" % loop_item.slug
+                            text = loop_item.name
                     Div:
                         cls = "d-flex justify-content-between align-items-center"
                         Strong:
-                            text = "$%.2f" % loop_item["price"]
+                            text = "$%.2f" % loop_item.price
                         A:
                             cls = "btn btn-outline-dark btn-sm"
-                            href = "/products/%s" % loop_item["id"]
+                            href = "/products/%s" % loop_item.slug
                             text = "View"
 
 
@@ -80,7 +87,7 @@ enamldef CatalogPage(BasePage): page:
 
 
 enamldef ProductPage(BasePage): page:
-    attr product: dict = {}
+    attr product
     Block:
         block = parent.content
         Main:
@@ -96,29 +103,37 @@ enamldef ProductPage(BasePage): page:
                             text = "Shop"
                     Li:
                         cls = "breadcrumb-item active"
-                        text << page.product["name"]
+                        text << page.product.name
             Div:
                 cls = "row g-5 align-items-start"
                 Div:
                     cls = "col-lg-7"
-                    Img:
-                        cls = "img-fluid rounded-3 shadow-sm w-100 product-detail-image"
-                        src << page.product["image"]
-                        alt << page.product["name"]
+                    Conditional:
+                        condition << bool(page.product.images)
+                        Img:
+                            cls = "img-fluid rounded-3 shadow-sm w-100 product-detail-image"
+                            src << page.product.images[0].url
+                            alt << page.product.name
+                    Conditional:
+                        condition << not bool(page.product.images)
+                        Div:
+                            cls = "bg-light rounded-3 d-flex align-items-center justify-content-center text-secondary"
+                            attrs = {"style": "min-height: 24rem"}
+                            text = "Image coming soon"
                 Div:
                     cls = "col-lg-5"
                     Div:
                         cls = "text-secondary text-uppercase small mb-2"
-                        text << page.product["category"]
+                        text << ", ".join(category.name for category in page.product.categories)
                     H1:
                         cls = "display-5 fw-bold"
-                        text << page.product["name"]
+                        text << page.product.name
                     P:
                         cls = "fs-3"
-                        text << "$%.2f" % page.product["price"]
+                        text << "$%.2f" % page.product.price
                     P:
                         cls = "text-secondary mb-4"
-                        text << page.product["description"]
+                        text << page.product.description
                     Div:
                         cls = "d-flex gap-2"
                         Button:
@@ -165,41 +180,39 @@ enamldef ComparePage(BasePage): page:
                     THead:
                         Tr:
                             Th:
-                                # scope = "row"
                                 text = "Product"
                             Looper:
                                 iterable << page.products
                                 Th:
-                                    Img:
-                                        cls = "compare-image d-block mb-2"
-                                        src = loop_item["image"]
-                                        alt = loop_item["name"]
+                                    Conditional:
+                                        condition << bool(loop_item.images)
+                                        Img:
+                                            cls = "compare-image d-block mb-2"
+                                            src = loop_item.images[0].url
+                                            alt = loop_item.name
                                     A:
-                                        href = "/products/%s" % loop_item["id"]
-                                        text = loop_item["name"]
+                                        href = "/products/%s" % loop_item.slug
+                                        text = loop_item.name
                     TBody:
                         Tr:
                             Th:
-                                # scope = "row"
                                 text = "Price"
                             Looper:
                                 iterable << page.products
                                 Td:
-                                    text = "$%.2f" % loop_item["price"]
+                                    text = "$%.2f" % loop_item.price
                         Tr:
                             Th:
-                                # scope = "row"
                                 text = "Category"
                             Looper:
                                 iterable << page.products
                                 Td:
-                                    text = loop_item["category"]
+                                    text = ", ".join(category.name for category in loop_item.categories)
                         Tr:
                             Th:
-                                # scope = "row"
                                 text = "Details"
                             Looper:
                                 iterable << page.products
                                 Td:
-                                    text = loop_item["description"]
+                                    text = loop_item.description
 

@@ -3,6 +3,12 @@ from atomdb.sql import SQLModel, Relation
 
 def _get_product_model():
     from .product import Product
+    return Product
+
+
+def _get_product_category_model():
+    from .product import ProductCategory
+    return ProductCategory
 
 
 class Category(SQLModel):
@@ -11,7 +17,7 @@ class Category(SQLModel):
     slug = Str().tag(unique=True, length=120)
     description = Str()
     parent = ForwardInstance(lambda: Category)
-    products = Relation(_get_product_model)
+    products = Relation(_get_product_model, through=_get_product_category_model)
     images = Relation(lambda: CategoryImage)
 
     class Meta:

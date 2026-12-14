@@ -4,8 +4,11 @@ from sanic import Sanic, response
 from sanic.exceptions import NotFound
 from web.core.app import WebApplication
 from atomdb.sql import SQLModelManager
+from sqlalchemy.ext.asyncio import create_async_engine
 
 from website import settings
+from website.models.category import Category
+from website.models.product import Product
 
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
@@ -31,7 +34,7 @@ async def attach_db(app):
     from website.models import api  # Import all models
     assert api
     mgr = SQLModelManager.instance()
-    engine = mgr.database = mgr.create_engine(url=settings.DATABASE_URL)
+    engine = mgr.database = create_async_engine(settings.DATABASE_URL)
     mgr.create_tables()
     async with engine.begin() as conn:
         await conn.run_sync(mgr.metadata.create_all)
@@ -88,30 +91,63 @@ def render(view):
     return response.html(view.render())
 
 
+async def prepare_products(products):
+    for product in products:
+        await product.images.load()
+        await product.categories.load()
+    return products
+
+
+async def products_by_slugs(product_slugs):
+    products = []
+    for product_slug in product_slugs:
+        products.extend(
+            await Product.objects.filter(slug=product_slug, active=True)
+        )
+    return await prepare_products(products)
+
+
 @app.get("/")
 async def home(request):
-    return response.html(CatalogPage(products=PRODUCTS, featured=True, title="Everyday essentials").render(request=request))
+    products = await Product.objects.filter(active=True)
+    await prepare_products(products)
+    return response.html(CatalogPage(products=products, featured=True, title="Everyday essentials").render(request=request))
 
 
 @app.get("/shop")
 async def shop(request):
     category = request.args.get("category")
-    products = [item for item in PRODUCTS if not category or item["category"] == category]
+    if category:
+        slug = category.strip().lower().replace(" ", "-")
+        categories = await Category.objects.filter(slug=slug)
+        products = await categories[0].products.load() if categories else []
+        products = [product for product in products if product.active]
+    else:
+        products = await Product.objects.filter(active=True)
+    await prepare_products(products)
     return response.html(CatalogPage(products=products, featured=False, title=category or "Shop all").render(request=request))
 
 
 @app.get("/category/<category:str>")
 async def category(request, category):
-    products = [item for item in PRODUCTS if item["category"].lower() == category.lower()]
-    return response.html(CatalogPage(products=products, featured=False, title=category).render(request=request))
+    slug = category.strip().lower().replace(" ", "-")
+    categories = await Category.objects.filter(slug=slug)
+    if not categories:
+        raise NotFound("Category not found")
+    category_model = categories[0]
+    products = await category_model.products.load()
+    products = [product for product in products if product.active]
+    await prepare_products(products)
+    return response.html(CatalogPage(products=products, featured=False, title=category_model.name).render(request=request))
 
 
-@app.get("/products/<product_id:int>")
-async def product_detail(request, product_id):
-    product = next((item for item in PRODUCTS if item["id"] == product_id), None)
-    if product is None:
+@app.get("/products/<product_slug:str>")
+async def product_detail(request, product_slug):
+    products = await Product.objects.filter(slug=product_slug, active=True)
+    if not products:
         raise NotFound("Product not found")
-    return response.html(ProductPage(product=product, title=product["name"]).render(request=request))
+    product = (await prepare_products(products))[0]
+    return response.html(ProductPage(product=product, title=product.name).render(request=request))
 
 
 @app.get("/cart")
@@ -151,13 +187,16 @@ async def account(request):
 
 @app.get("/favorites")
 async def favorites(request):
-    saved = [PRODUCTS[0], PRODUCTS[2]]
+    saved = await products_by_slugs(("everyday-sneakers", "minimal-watch"))
     return response.html(FavoritesPage(products=saved, title="Saved items").render(request=request))
 
 
 @app.get("/compare")
 async def compare(request):
-    return response.html(ComparePage(products=PRODUCTS[:3], title="Compare products").render(request=request))
+    products = await products_by_slugs(
+        ("everyday-sneakers", "canvas-backpack", "minimal-watch")
+    )
+    return response.html(ComparePage(products=products, title="Compare products").render(request=request))
 
 
 @app.get("/journal")

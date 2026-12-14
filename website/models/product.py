@@ -7,6 +7,7 @@ def _get_category():
     from .category import Category
     return Category
 
+
 def _get_user():
     from .user import User
     return User
@@ -19,6 +20,7 @@ class Product(SQLModel):
     price = Typed(D)
     description = Str()
     images = Relation(lambda: ProductImage)
+    categories = Relation(_get_category, through=lambda: ProductCategory)
 
     class Meta:
         db_table = "product"

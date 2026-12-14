@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python -m website.app
 ```
 
-Open <http://localhost:8000>. Product and cart data are in-memory demo data; account, contact, and checkout forms are templates only and do not submit orders or process payments.
+Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Cart data remains in-memory demo data, and account, contact, and checkout forms are templates only and do not submit orders or process payments.
 
 ## Load example products
 
