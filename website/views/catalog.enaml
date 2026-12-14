@@ -1,0 +1,205 @@
+from web.components.api import *
+from web.core.api import Block, Conditional, Looper
+from .base import BasePage
+
+enamldef ProductGrid(Div): grid:
+    attr products: list = []
+    cls = "row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4"
+    Looper:
+        iterable << grid.products
+        Div:
+            cls = "col"
+            Article:
+                cls = "card h-100 border-0 shadow-sm product-card"
+                A:
+                    cls = "product-image-link"
+                    href = "/products/%s" % loop_item["id"]
+                    Img:
+                        cls = "card-img-top"
+                        src = loop_item["image"]
+                        alt = loop_item["name"]
+                Div:
+                    cls = "card-body"
+                    Div:
+                        cls = "text-secondary small mb-1"
+                        text = loop_item["category"]
+                    H3:
+                        cls = "h5 card-title"
+                        A:
+                            cls = "link-dark text-decoration-none"
+                            href = "/products/%s" % loop_item["id"]
+                            text = loop_item["name"]
+                    Div:
+                        cls = "d-flex justify-content-between align-items-center"
+                        Strong:
+                            text = "$%.2f" % loop_item["price"]
+                        A:
+                            cls = "btn btn-outline-dark btn-sm"
+                            href = "/products/%s" % loop_item["id"]
+                            text = "View"
+
+
+enamldef CatalogPage(BasePage): page:
+    attr products: list = []
+    attr featured = False
+    Block:
+        block = parent.content
+        Conditional:
+            condition << page.featured
+            Section:
+                cls = "hero bg-dark text-white py-5 mb-5"
+                Div:
+                    cls = "container py-4"
+                    Span:
+                        cls = "badge text-bg-warning mb-3"
+                        text = "The new collection"
+                    H1:
+                        cls = "display-4 fw-bold"
+                        text = "Designed for everyday life"
+                    P:
+                        cls = "lead col-lg-7"
+                        text = "Thoughtful essentials, practical details, and modern style."
+                    A:
+                        cls = "btn btn-light btn-lg"
+                        href = "/shop"
+                        text = "Shop the collection"
+        Main:
+            cls = "container pb-5"
+            H1:
+                cls = "h2 mb-4"
+                text << page.title
+            Conditional:
+                condition << bool(page.products)
+                ProductGrid:
+                    products << page.products
+            Conditional:
+                condition << not bool(page.products)
+                P:
+                    cls = "alert alert-light"
+                    text = "No products found in this collection."
+
+
+enamldef ProductPage(BasePage): page:
+    attr product: dict = {}
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            Nav:
+                attrs = {"aria-label": "breadcrumb"}
+                Ol:
+                    cls = "breadcrumb"
+                    Li:
+                        cls = "breadcrumb-item"
+                        A:
+                            href = "/shop"
+                            text = "Shop"
+                    Li:
+                        cls = "breadcrumb-item active"
+                        text << page.product["name"]
+            Div:
+                cls = "row g-5 align-items-start"
+                Div:
+                    cls = "col-lg-7"
+                    Img:
+                        cls = "img-fluid rounded-3 shadow-sm w-100 product-detail-image"
+                        src << page.product["image"]
+                        alt << page.product["name"]
+                Div:
+                    cls = "col-lg-5"
+                    Div:
+                        cls = "text-secondary text-uppercase small mb-2"
+                        text << page.product["category"]
+                    H1:
+                        cls = "display-5 fw-bold"
+                        text << page.product["name"]
+                    P:
+                        cls = "fs-3"
+                        text << "$%.2f" % page.product["price"]
+                    P:
+                        cls = "text-secondary mb-4"
+                        text << page.product["description"]
+                    Div:
+                        cls = "d-flex gap-2"
+                        Button:
+                            cls = "btn btn-dark btn-lg flex-grow-1"
+                            attrs = {"type": "button"}
+                            text = "Add to cart"
+                        A:
+                            cls = "btn btn-outline-dark btn-lg"
+                            href = "/favorites"
+                            text = "♡"
+                    P:
+                        cls = "small text-secondary mt-3"
+                        A:
+                            href = "/delivery"
+                            text = "Delivery and returns information"
+
+
+enamldef FavoritesPage(BasePage): page:
+    attr products: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Saved items"
+            ProductGrid:
+                products << page.products
+
+
+enamldef ComparePage(BasePage): page:
+    attr products: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Compare products"
+            Div:
+                cls = "table-responsive"
+                Table:
+                    cls = "table table-bordered align-middle"
+                    THead:
+                        Tr:
+                            Th:
+                                # scope = "row"
+                                text = "Product"
+                            Looper:
+                                iterable << page.products
+                                Th:
+                                    Img:
+                                        cls = "compare-image d-block mb-2"
+                                        src = loop_item["image"]
+                                        alt = loop_item["name"]
+                                    A:
+                                        href = "/products/%s" % loop_item["id"]
+                                        text = loop_item["name"]
+                    TBody:
+                        Tr:
+                            Th:
+                                # scope = "row"
+                                text = "Price"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = "$%.2f" % loop_item["price"]
+                        Tr:
+                            Th:
+                                # scope = "row"
+                                text = "Category"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = loop_item["category"]
+                        Tr:
+                            Th:
+                                # scope = "row"
+                                text = "Details"
+                            Looper:
+                                iterable << page.products
+                                Td:
+                                    text = loop_item["description"]
+

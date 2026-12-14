@@ -1,0 +1,51 @@
+from web.components.api import *
+from web.core.api import Block, Conditional
+from .base import BasePage
+
+enamldef AccountPage(BasePage): page:
+    attr heading = "Welcome back"
+    attr intro = "Sign in to review orders, manage your details, and save your favorite finds."
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text << page.heading
+            P:
+                cls = "text-secondary mb-4"
+                text << page.intro
+            Form:
+                action = "#"
+                method = "post"
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "account-email"}
+                        text = "Email address"
+                    Input:
+                        cls = "form-control"
+                        id = "account-email"
+                        name = "email"
+                        type = "email"
+                        attrs = {"required": "required"}
+                Div:
+                    cls = "mb-3"
+                    Label:
+                        cls = "form-label"
+                        attrs = {"for": "account-password"}
+                        text = "Password"
+                    Input:
+                        cls = "form-control"
+                        id = "account-password"
+                        name = "password"
+                        type = "password"
+                        attrs = {"required": "required"}
+                Button:
+                    cls = "btn btn-dark"
+                    type = "submit"
+                    text = "Sign in"
+            P:
+                cls = "small text-secondary mt-3"
+                text = "Demo only: authentication is not connected."

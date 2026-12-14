@@ -8,7 +8,7 @@ A small ecommerce storefront built with Bootstrap 5, enaml-web node templates, a
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
-python app.py
+python -m website.app
 ```
 
 Open <http://localhost:8000>. Product and cart data are in-memory demo data; account, contact, and checkout forms are templates only and do not submit orders or process payments.
@@ -27,8 +27,6 @@ Open <http://localhost:8000>. Product and cart data are in-memory demo data; acc
 
 ## Project layout
 
-- `views.enaml` — pages composed from enaml-web HTML nodes (no raw HTML template strings)
-- `app.py` — Sanic routes and sample data
-- `static/css/site.css` — Bootstrap customizations
-
-Bootstrap CSS and its bundle are loaded from jsDelivr.
+- `website/views/*.enaml` — pages composed from enaml-web HTML nodes (no raw HTML template strings)
+- `website/app.py` — Sanic routes and sample data
+- `website/static/css/site.css` — Bootstrap customizations

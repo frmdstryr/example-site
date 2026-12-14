@@ -1,29 +1,42 @@
+import os
 import enaml
 from sanic import Sanic, response
 from sanic.exceptions import NotFound
 from web.core.app import WebApplication
+from atomdb.sql import SQLModelManager
+
+from website import settings
 
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
 with enaml.imports():
-    from views import (
+    from website.views.account import AccountPage
+    from website.views.blog import BlogPage
+    from website.views.catalog import CatalogPage, ProductPage, FavoritesPage, ComparePage
+    from website.views.cart import CartPage
+    from website.views.checkout import CheckoutPage
+    from website.views.errors import NotFoundPage
+    from website.views.site import (
         AboutPage,
-        AccountPage,
-        BlogPage,
-        CartPage,
-        CatalogPage,
-        CheckoutPage,
-        ComparePage,
         ContactPage,
         DeliveryPage,
         FaqPage,
-        FavoritesPage,
-        NotFoundPage,
-        ProductPage,
     )
 
 app = Sanic("north_and_pine")
-app.static("/static", "./static", name="static")
+app.static("/static", os.path.join(os.path.dirname(__file__), 'static'), name="static")
+
+@app.before_server_start
+async def attach_db(app):
+    from website.models import api  # Import all models
+    assert api
+    mgr = SQLModelManager.instance()
+    engine = mgr.database = mgr.create_engine(url=settings.DATABASE_URL)
+    mgr.create_tables()
+    async with engine.begin() as conn:
+        await conn.run_sync(mgr.metadata.create_all)
+    app.ctx.db = engine
+
 
 PRODUCTS = [
     {

@@ -1,0 +1,92 @@
+from web.components.api import *
+from web.core.api import Block, Conditional
+
+enamldef BasePage(Html): page:
+    attr request
+    attr title = "North & Pine"
+    alias content
+    Head:
+        Meta:
+            attrs = {"charset": "utf-8"}
+        Meta:
+            attrs = {"name": "viewport", "content": "width=device-width, initial-scale=1"}
+        Title:
+            text << page.title + " | North & Pine"
+        Link:
+            rel = "stylesheet"
+            href = "/static/css/bootstrap.min.css"
+        Link:
+            rel = "stylesheet"
+            href = "/static/css/site.css"
+    Body:
+        Nav:
+            cls = "navbar navbar-expand-lg bg-white border-bottom sticky-top"
+            Div:
+                cls = "container"
+                A:
+                    cls = "navbar-brand fw-bold"
+                    href = "/"
+                    text = "NORTH & PINE"
+                Button:
+                    cls = "navbar-toggler"
+                    attrs = {"type": "button", "data-bs-toggle": "collapse", "data-bs-target": "#mainNav", "aria-controls": "mainNav", "aria-label": "Toggle navigation"}
+                    Span:
+                        cls = "navbar-toggler-icon"
+                Div:
+                    cls = "collapse navbar-collapse"
+                    id = "mainNav"
+                    Ul:
+                        cls = "navbar-nav mx-auto"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/shop"
+                                text = "Shop"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/category/Accessories"
+                                text = "Accessories"
+                        Li:
+                            cls = "nav-item"
+                            A:
+                                cls = "nav-link"
+                                href = "/category/Electronics"
+                                text = "Electronics"
+                    Div:
+                        cls = "d-flex gap-2"
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/account"
+                            text = "Account"
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/cart"
+                            text = "Cart"
+        Block: content:
+            pass
+        Footer:
+            cls = "border-top py-4 mt-auto"
+            Div:
+                cls = "container d-flex flex-wrap justify-content-between gap-3"
+                Div:
+                    Span:
+                        text = "North & Pine"
+                    Span:
+                        cls = "text-secondary ms-3"
+                        text = "© 2026"
+                Nav:
+                    cls = "d-flex gap-3"
+                    A:
+                        href = "/delivery"
+                        text = "Delivery & returns"
+                    A:
+                        href = "/faq"
+                        text = "FAQ"
+                    A:
+                        href = "/contact"
+                        text = "Contact"
+        Script:
+            src = "/static/js/bootstrap.bundle.min.js"

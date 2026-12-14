@@ -1,0 +1,22 @@
+from web.components.api import *
+from web.core.api import Block
+from .base import BasePage
+
+enamldef NotFoundPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 text-center"
+            P:
+                cls = "display-1 fw-bold"
+                text = "404"
+            H1:
+                cls = "h2"
+                text = "We couldn’t find that page"
+            P:
+                cls = "text-secondary mb-4"
+                text = "The link may be out of date, or the page may have moved."
+            A:
+                cls = "btn btn-dark"
+                href = "/"
+                text = "Back to the store"

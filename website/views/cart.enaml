@@ -1,0 +1,61 @@
+from web.components.api import *
+from web.core.api import Block, Conditional, Looper
+from .base import BasePage
+
+enamldef CartPage(BasePage): page:
+    attr items: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "mb-4"
+                text = "Shopping cart"
+            Div:
+                cls = "row g-5"
+                Div:
+                    cls = "col-lg-8"
+                    Conditional:
+                        condition << bool(page.items)
+                        Looper:
+                            iterable << page.items
+                            Div:
+                                cls = "d-flex align-items-center border-bottom py-3"
+                                Img:
+                                    cls = "rounded object-fit-cover me-3 cart-image"
+                                    src = loop_item["image"]
+                                    alt = loop_item["name"]
+                                Div:
+                                    cls = "flex-grow-1"
+                                    H2:
+                                        cls = "h6 mb-1"
+                                        text = loop_item["name"]
+                                    Span:
+                                        cls = "text-secondary"
+                                        text = "Qty: %s" % loop_item["quantity"]
+                                Strong:
+                                    text = "$%.2f" % (loop_item["price"] * loop_item["quantity"])
+                    Conditional:
+                        condition << not bool(page.items)
+                        P:
+                            cls = "text-secondary"
+                            text = "Your cart is empty."
+                Aside:
+                    cls = "col-lg-4"
+                    Div:
+                        cls = "card border-0 bg-light"
+                        Div:
+                            cls = "card-body"
+                            H2:
+                                cls = "h5"
+                                text = "Order summary"
+                            Div:
+                                cls = "d-flex justify-content-between fs-5 mb-3"
+                                Span:
+                                    text = "Total"
+                                Strong:
+                                    text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
+                            A:
+                                cls = "btn btn-dark w-100"
+                                href = "/checkout"
+                                text = "Continue to checkout"

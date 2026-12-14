@@ -2,4 +2,4 @@
 *.enamlc
 __pycache__/
 __enamlcache__/
-
+*.db

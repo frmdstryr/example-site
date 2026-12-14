@@ -1,0 +1,41 @@
+from web.components.api import *
+from web.core.api import Block, Conditional
+from .base import BasePage
+
+enamldef BlogPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            H1:
+                cls = "display-6 fw-bold mb-3"
+                text = "The North & Pine journal"
+            P:
+                cls = "lead text-secondary mb-4"
+                text = "Notes on thoughtful design, everyday rituals, and caring for the things you keep."
+            Article:
+                cls = "border-bottom py-4"
+                Span:
+                    cls = "text-secondary small"
+                    text = "FIELD NOTES · 5 MIN READ"
+                H2:
+                    cls = "h3 mt-2"
+                    A:
+                        cls = "link-dark text-decoration-none"
+                        href = "/journal#buy-less"
+                        text = "A little more thought in the things we choose"
+                P:
+                    cls = "text-secondary"
+                    text = "A short guide to choosing versatile pieces and making them part of everyday life."
+            Article:
+                cls = "border-bottom py-4"
+                Span:
+                    cls = "text-secondary small"
+                    text = "CARE GUIDE · 3 MIN READ"
+                H2:
+                    cls = "h3 mt-2"
+                    text = "Make your everyday essentials last"
+                P:
+                    cls = "text-secondary"
+                    text = "Simple care habits can help the products you love stay useful for longer."
+

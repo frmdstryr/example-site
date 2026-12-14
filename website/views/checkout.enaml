@@ -1,0 +1,123 @@
+from web.components.api import *
+from web.core.api import Block, Conditional, Looper
+from .base import BasePage
+
+enamldef CheckoutPage(BasePage): page:
+    attr items: list = []
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            H1:
+                cls = "display-6 fw-bold mb-4"
+                text = "Checkout"
+            Div:
+                cls = "row g-5"
+                Div:
+                    cls = "col-lg-7"
+                    H2:
+                        cls = "h4 mb-3"
+                        text = "Shipping information"
+                    Form:
+                        action = "#"
+                        method = "post"
+                        Div:
+                            cls = "row g-3"
+                            Div:
+                                cls = "col-sm-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-first-name"}
+                                    text = "First name"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-first-name"
+                                    name = "first_name"
+                                    type = "text"
+                            Div:
+                                cls = "col-sm-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-last-name"}
+                                    text = "Last name"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-last-name"
+                                    name = "last_name"
+                                    type = "text"
+                            Div:
+                                cls = "col-12"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-email"}
+                                    text = "Email"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-email"
+                                    name = "email"
+                                    type = "email"
+                            Div:
+                                cls = "col-12"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-address"}
+                                    text = "Address"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-address"
+                                    name = "address"
+                                    type = "text"
+                            Div:
+                                cls = "col-md-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-city"}
+                                    text = "City"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-city"
+                                    name = "city"
+                                    type = "text"
+                            Div:
+                                cls = "col-md-6"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "checkout-postal"}
+                                    text = "Postal code"
+                                Input:
+                                    cls = "form-control"
+                                    id = "checkout-postal"
+                                    name = "postal_code"
+                                    type = "text"
+                        Button:
+                            cls = "btn btn-dark btn-lg mt-4"
+                            type = "submit"
+                            text = "Place order"
+                    P:
+                        cls = "small text-secondary mt-3"
+                        text = "Demo checkout only. No order or payment is processed."
+                Aside:
+                    cls = "col-lg-5"
+                    Div:
+                        cls = "card border-0 bg-light"
+                        Div:
+                            cls = "card-body"
+                            H2:
+                                cls = "h5"
+                                text = "Order summary"
+                            Looper:
+                                iterable << page.items
+                                Div:
+                                    cls = "d-flex justify-content-between border-bottom py-2"
+                                    Span:
+                                        text = "%s × %s" % (loop_item["name"], loop_item["quantity"])
+                                    Strong:
+                                        text = "$%.2f" % (loop_item["price"] * loop_item["quantity"])
+                            Div:
+                                cls = "d-flex justify-content-between fs-5 mt-3"
+                                Span:
+                                    text = "Total"
+                                Strong:
+                                    text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
+
+

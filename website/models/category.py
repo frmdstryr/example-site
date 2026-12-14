@@ -1,0 +1,29 @@
+from atom.api import Int, Str, Bytes, Typed, ForwardInstance
+from atomdb.sql import SQLModel, Relation
+
+def _get_product_model():
+    from .product import Product
+
+
+class Category(SQLModel):
+    id = Int().tag(primary_key=True)
+    name = Str().tag(length=100)
+    slug = Str().tag(unique=True, length=120)
+    description = Str()
+    parent = ForwardInstance(lambda: Category)
+    products = Relation(_get_product_model)
+    images = Relation(lambda: CategoryImage)
+
+    class Meta:
+        db_table = "category"
+
+
+class CategoryImage(SQLModel):
+    id = Int().tag(primary_key=True)
+    category = Typed(Category).tag(nullable=False, ondelete="CASCADE")
+    order = Int()
+    url = Str().tag(length=300)
+    description = Str().tag(length=100)
+
+    class Meta:
+        db_table = "category_image"
