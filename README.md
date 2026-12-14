@@ -13,6 +13,16 @@ python -m website.app
 
 Open <http://localhost:8000>. Product and cart data are in-memory demo data; account, contact, and checkout forms are templates only and do not submit orders or process payments.
 
+## Load example products
+
+With the project dependencies installed, load the example categories and products into the configured database:
+
+```bash
+python -m website.load_products
+```
+
+By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `sqlite+aiosqlite:///data.db`). Pass a different YAML file as the first argument to load another catalog.
+
 ## Pages
 
 - `/` — storefront home

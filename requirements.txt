@@ -1,5 +1,6 @@
 sanic>=24.6,<26
 git+https://github.com/codelv/enaml-web@master
 git+https://github.com/codelv/atom-db@sa-2
-sqlalchemy>=2.1.10
+sqlalchemy[asyncio]>=2.1.10
 aiosqlite
+PyYAML>=6.0

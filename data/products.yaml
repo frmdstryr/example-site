@@ -1,0 +1,61 @@
+categories:
+  - name: Footwear
+    slug: footwear
+    description: Comfortable shoes for everyday wear and outdoor adventures.
+    products:
+      - name: Everyday Sneakers
+        slug: everyday-sneakers
+        price: 89.00
+        description: A versatile low-top sneaker with a cushioned sole.
+      - name: Trail Runner
+        slug: trail-runner
+        price: 124.00
+        description: A lightweight running shoe with reliable all-terrain grip.
+  - name: Accessories
+    slug: accessories
+    description: Thoughtful finishing touches for daily life.
+    products:
+      - name: Canvas Backpack
+        slug: canvas-backpack
+        price: 64.00
+        description: A durable carry-all with room for daily essentials.
+      - name: Minimal Watch
+        slug: minimal-watch
+        price: 129.00
+        description: An understated timepiece with a clean, easy-to-read dial.
+  - name: Electronics
+    slug: electronics
+    description: Useful technology for work, travel, and downtime.
+    products:
+      - name: Studio Headphones
+        slug: studio-headphones
+        price: 149.00
+        description: Comfortable over-ear headphones with rich everyday sound.
+      - name: Portable Speaker
+        slug: portable-speaker
+        price: 79.00
+        description: A compact Bluetooth speaker for music at home or on the go.
+  - name: Home
+    slug: home
+    description: Everyday objects designed to make a space feel like home.
+    products:
+      - name: Ceramic Pour-Over Set
+        slug: ceramic-pour-over-set
+        price: 42.00
+        description: A handmade ceramic dripper and matching coffee cup.
+      - name: Linen Throw
+        slug: linen-throw
+        price: 96.00
+        description: A soft, breathable throw woven from natural linen.
+  - name: Apparel
+    slug: apparel
+    description: Comfortable wardrobe staples made for repeat wear.
+    products:
+      - name: Everyday Cotton Tee
+        slug: everyday-cotton-tee
+        price: 32.00
+        description: A relaxed-fit cotton tee with a soft, substantial feel.
+      - name: Utility Overshirt
+        slug: utility-overshirt
+        price: 88.00
+        description: A versatile layering piece with practical front pockets.
