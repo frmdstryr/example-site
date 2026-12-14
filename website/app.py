@@ -187,11 +187,6 @@ async def contact(request):
     return render(ContactPage(title="Contact us"))
 
 
-@app.get("/account")
-async def account(request):
-    return render(CustomerLoginPage(title="Sign in"))
-
-
 @app.get("/customer/account/login/")
 async def customer_login(request):
     return render(CustomerLoginPage(title="Sign in"))

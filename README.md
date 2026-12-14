@@ -30,7 +30,7 @@ By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `
 - `/products/<slug>` — product details
 - `/cart` and `/checkout` — cart and checkout flow mockups
 - `/favorites` and `/compare` — saved items and product comparison
-- `/account` and `/customer/account/login/` — sign-in form mockup
+- `/customer/account/login/` — sign-in form mockup
 - `/customer/account/create/` — account registration form mockup
 - `/customer/account/forgot-password/` — password reset form mockup
 - `/customer/account/logout/` — signed-out confirmation
