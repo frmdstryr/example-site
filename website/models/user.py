@@ -15,6 +15,11 @@ def _get_order():
     from .order import Order
     return Order
 
+def _get_newsletter():
+    from .newsletter import Newsletter
+    return Newsletter
+
+
 class User(SQLModel):
     id = Int().tag(primary_key=True)
     name = Str().tag(length=50)
@@ -29,6 +34,7 @@ class User(SQLModel):
     orders = Relation(_get_order)
     carts = Relation(_get_cart)
     sessions = Relation(lambda: UserSession)
+    newsletters = Relation(_get_newsletter)
 
     class Meta:
         db_table = "user"

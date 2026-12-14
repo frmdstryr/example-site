@@ -16,7 +16,7 @@ from website.models.user import User, UserSession
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
 with enaml.imports():
-    from website.views.customer_account import (
+    from website.views.account import (
         CustomerAccountPage,
         CustomerCreateAccountPage,
         CustomerForgotPasswordPage,
@@ -86,9 +86,6 @@ PRODUCTS = [
 ]
 
 CART = {1: 1, 3: 1}
-SESSION_COOKIE = "north_pine_session"
-SESSION_LIFETIME = timedelta(days=14)
-
 
 def cart_items():
     return [
@@ -105,22 +102,19 @@ def render(view):
 async def revoke_session(session_id):
     if not session_id:
         return
-    sessions = await UserSession.objects.filter(id=session_id)
-    if sessions:
-        await sessions[0].delete()
+    await UserSession.objects.delete(id=session_id)
 
 
 async def get_session_user(request):
-    session_id = request.cookies.get(SESSION_COOKIE)
+    session_id = request.cookies.get(settings.SESSION_COOKIE)
     if not session_id:
         return None
 
-    sessions = await UserSession.objects.filter(id=session_id)
-    if not sessions:
+    session = await UserSession.objects.get(id=session_id)
+    if not session:
         return None
 
-    session = sessions[0]
-    if datetime.now() - session.created > SESSION_LIFETIME:
+    if datetime.now() - session.created > settings.SESSION_LIFETIME:
         await session.delete()
         return None
 
@@ -133,24 +127,18 @@ async def get_session_user(request):
 
 async def prepare_products(products):
     for product in products:
-        await product.images.load()
-        product.images.sort(key=lambda image: image.order)
-        await product.categories.load()
+        await product.load_related()
     return products
 
 
 async def products_by_slugs(product_slugs):
-    products = []
-    for product_slug in product_slugs:
-        products.extend(
-            await Product.objects.filter(slug=product_slug, active=True)
-        )
+    products = await Product.objects.filter(slug__in=product_slugs, active=True)
     return await prepare_products(products)
 
 
 @app.get("/")
 async def home(request):
-    products = await Product.objects.filter(active=True)
+    products = await Product.objects.filter(active=True).limit(12)
     await prepare_products(products)
     return response.html(CatalogPage(products=products, featured=True, title="Everyday essentials").render(request=request))
 
@@ -172,11 +160,10 @@ async def shop(request):
 @app.get("/category/<category:str>")
 async def category(request, category):
     slug = category.strip().lower().replace(" ", "-")
-    categories = await Category.objects.filter(slug=slug)
-    if not categories:
+    category = await Category.objects.get(slug=slug)
+    if not category:
         raise NotFound("Category not found")
-    category_model = categories[0]
-    products = await category_model.products.load()
+    products = await category.products.load()
     products = [product for product in products if product.active]
     await prepare_products(products)
     return response.html(CatalogPage(products=products, featured=False, title=category_model.name).render(request=request))
@@ -184,10 +171,10 @@ async def category(request, category):
 
 @app.get("/products/<product_slug:str>")
 async def product_detail(request, product_slug):
-    products = await Product.objects.filter(slug=product_slug, active=True)
-    if not products:
+    product = await Product.objects.get(slug=product_slug, active=True)
+    if not product:
         raise NotFound("Product not found")
-    product = (await prepare_products(products))[0]
+    await product.load_related()
     return response.html(ProductPage(product=product, title=product.name).render(request=request))
 
 
@@ -232,8 +219,7 @@ async def customer_login(request):
 async def customer_login_submit(request):
     email = request.form.get("email", "").strip().lower()
     password = request.form.get("password", "")
-    users = await User.objects.filter(email=email) if email else []
-    user = users[0] if users else None
+    user = await User.objects.get(email=email) if email else None
     password_hash = (
         user.hashed_password
         if user and user.hashed_password

@@ -1,5 +1,6 @@
 from web.components.api import *
 from web.core.api import Block, Conditional
+from website import settings
 
 enamldef BasePage(Html): page:
     attr request
@@ -11,7 +12,7 @@ enamldef BasePage(Html): page:
         Meta:
             attrs = {"name": "viewport", "content": "width=device-width, initial-scale=1"}
         Title:
-            text << page.title + " | North & Pine"
+            text << f"{page.title} | {settings.SITE_NAME}"
         Link:
             rel = "stylesheet"
             href = "/static/css/bootstrap.min.css"
@@ -24,9 +25,9 @@ enamldef BasePage(Html): page:
             Div:
                 cls = "container"
                 A:
-                    cls = "navbar-brand fw-bold"
+                    cls = "navbar-brand fw-bold text-uppercase"
                     href = "/"
-                    text = "NORTH & PINE"
+                    text = settings.SITE_NAME
                 Button:
                     cls = "navbar-toggler"
                     attrs = {"type": "button", "data-bs-toggle": "collapse", "data-bs-target": "#mainNav", "aria-controls": "mainNav", "aria-label": "Toggle navigation"}
@@ -73,7 +74,7 @@ enamldef BasePage(Html): page:
                 cls = "container d-flex flex-wrap justify-content-between gap-3"
                 Div:
                     Span:
-                        text = "North & Pine"
+                        text = settings.SITE_NAME
                     Span:
                         cls = "text-secondary ms-3"
                         text = "© 2026"

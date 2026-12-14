@@ -21,6 +21,13 @@ class Product(SQLModel):
     description = Str()
     images = Relation(lambda: ProductImage)
     categories = Relation(_get_category, through=lambda: ProductCategory)
+    reviews = Relation(lambda: ProductReview)
+
+    async def load_related(self):
+        await self.images.load()
+        self.images.sort(key=lambda image: image.order)
+        await self.categories.load()
+        await self.reviews.load()
 
     class Meta:
         db_table = "product"

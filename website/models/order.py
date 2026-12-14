@@ -15,7 +15,7 @@ def _get_product():
 class Order(SQLModel):
     id = Int().tag(primary_key=True)
     user = ForwardInstance(_get_user)
-    created = Typed(datetime, datetime.now())
+    created = Typed(datetime, factory=datetime.now)
     total = Typed(D)
 
     class Meta:
