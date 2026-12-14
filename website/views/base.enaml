@@ -59,7 +59,7 @@ enamldef BasePage(Html): page:
                         cls = "d-flex gap-2"
                         A:
                             cls = "btn btn-outline-dark"
-                            href = "/account"
+                            href = "/customer/account/login/"
                             text = "Account"
                         A:
                             cls = "btn btn-outline-dark"

@@ -1,0 +1,466 @@
+from web.components.api import *
+from web.core.api import Block
+from .base import BasePage
+
+enamldef CustomerLoginPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-7 col-xl-6"
+                    H1:
+                        cls = "display-6 fw-bold mb-2"
+                        text = "Sign in"
+                    P:
+                        cls = "text-secondary mb-4"
+                        text = "Access your orders, account details, and saved items."
+                    Div:
+                        cls = "card border-0 shadow-sm"
+                        Div:
+                            cls = "card-body p-4 p-md-5"
+                            Form:
+                                action = "#"
+                                method = "post"
+                                Div:
+                                    cls = "mb-3"
+                                    Label:
+                                        cls = "form-label"
+                                        attrs = {"for": "customer-email"}
+                                        text = "Email address"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "customer-email"
+                                        name = "email"
+                                        type = "email"
+                                        attrs = {"autocomplete": "email", "required": "required"}
+                                Div:
+                                    cls = "mb-3"
+                                    Label:
+                                        cls = "form-label"
+                                        attrs = {"for": "customer-password"}
+                                        text = "Password"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "customer-password"
+                                        name = "password"
+                                        type = "password"
+                                        attrs = {"autocomplete": "current-password", "required": "required"}
+                                Div:
+                                    cls = "d-flex justify-content-end mb-4"
+                                    A:
+                                        cls = "small link-dark"
+                                        href = "/customer/account/forgot-password/"
+                                        text = "Forgot your password?"
+                                A:
+                                    cls = "btn btn-dark w-100"
+                                    href = "/customer/account/"
+                                    text = "Sign in"
+                            P:
+                                cls = "small text-secondary mt-3 mb-0"
+                                text = "Demo only: account sign-in is not connected."
+                    Div:
+                        cls = "text-center mt-4"
+                        H2:
+                            cls = "h5 fw-semibold"
+                            text = "New to North & Pine?"
+                        P:
+                            cls = "text-secondary"
+                            text = "Create an account to keep your details and orders together."
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/customer/account/create/"
+                            text = "Create an account"
+
+
+enamldef CustomerForgotPasswordPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-7 col-xl-6"
+                    A:
+                        cls = "small link-secondary text-decoration-none"
+                        href = "/customer/account/login/"
+                        text = "← Back to sign in"
+                    H1:
+                        cls = "display-6 fw-bold mt-4 mb-2"
+                        text = "Reset your password"
+                    P:
+                        cls = "text-secondary mb-4"
+                        text = "Enter the email address associated with your account."
+                    Form:
+                        action = "#"
+                        method = "post"
+                        Div:
+                            cls = "mb-3"
+                            Label:
+                                cls = "form-label"
+                                attrs = {"for": "reset-email"}
+                                text = "Email address"
+                            Input:
+                                cls = "form-control"
+                                id = "reset-email"
+                                name = "email"
+                                type = "email"
+                                attrs = {"autocomplete": "email", "required": "required"}
+                        Button:
+                            cls = "btn btn-dark"
+                            type = "submit"
+                            text = "Send reset link"
+                    P:
+                        cls = "small text-secondary mt-3"
+                        text = "Demo only: password reset is not connected."
+
+
+enamldef CustomerCreateAccountPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-8 col-xl-7"
+                    A:
+                        cls = "small link-secondary text-decoration-none"
+                        href = "/customer/account/login/"
+                        text = "← Back to sign in"
+                    H1:
+                        cls = "display-6 fw-bold mt-4 mb-2"
+                        text = "Create an account"
+                    P:
+                        cls = "text-secondary mb-4"
+                        text = "Join North & Pine for a more personal shopping experience."
+                    Div:
+                        cls = "card border-0 shadow-sm"
+                        Div:
+                            cls = "card-body p-4 p-md-5"
+                            Form:
+                                action = "#"
+                                method = "post"
+                                Div:
+                                    cls = "row g-3 mb-3"
+                                    Div:
+                                        cls = "col-md-6"
+                                        Label:
+                                            cls = "form-label"
+                                            attrs = {"for": "create-first-name"}
+                                            text = "First name"
+                                        Input:
+                                            cls = "form-control"
+                                            id = "create-first-name"
+                                            name = "first_name"
+                                            type = "text"
+                                            attrs = {"autocomplete": "given-name", "required": "required"}
+                                    Div:
+                                        cls = "col-md-6"
+                                        Label:
+                                            cls = "form-label"
+                                            attrs = {"for": "create-last-name"}
+                                            text = "Last name"
+                                        Input:
+                                            cls = "form-control"
+                                            id = "create-last-name"
+                                            name = "last_name"
+                                            type = "text"
+                                            attrs = {"autocomplete": "family-name", "required": "required"}
+                                Div:
+                                    cls = "mb-3"
+                                    Label:
+                                        cls = "form-label"
+                                        attrs = {"for": "create-email"}
+                                        text = "Email address"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "create-email"
+                                        name = "email"
+                                        type = "email"
+                                        attrs = {"autocomplete": "email", "required": "required"}
+                                Div:
+                                    cls = "mb-3"
+                                    Label:
+                                        cls = "form-label"
+                                        attrs = {"for": "create-password"}
+                                        text = "Password"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "create-password"
+                                        name = "password"
+                                        type = "password"
+                                        attrs = {"autocomplete": "new-password", "required": "required"}
+                                Div:
+                                    cls = "mb-4"
+                                    Label:
+                                        cls = "form-label"
+                                        attrs = {"for": "create-password-confirm"}
+                                        text = "Confirm password"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "create-password-confirm"
+                                        name = "password_confirm"
+                                        type = "password"
+                                        attrs = {"autocomplete": "new-password", "required": "required"}
+                                Div:
+                                    cls = "form-check mb-3"
+                                    Input:
+                                        cls = "form-check-input"
+                                        id = "newsletter-signup"
+                                        name = "newsletter"
+                                        type = "checkbox"
+                                    Label:
+                                        cls = "form-check-label"
+                                        attrs = {"for": "newsletter-signup"}
+                                        text = "Sign me up for the newsletter"
+                                Div:
+                                    cls = "form-check mb-4"
+                                    Input:
+                                        cls = "form-check-input"
+                                        id = "remote-assistance"
+                                        name = "remote_assistance"
+                                        type = "checkbox"
+                                    Label:
+                                        cls = "form-check-label"
+                                        attrs = {"for": "remote-assistance"}
+                                        text = "Allow remote shopping assistance"
+                                Div:
+                                    cls = "border rounded p-3 mb-4 bg-light"
+                                    Div:
+                                        cls = "form-check"
+                                        Input:
+                                            cls = "form-check-input"
+                                            id = "bot-verification"
+                                            name = "bot_verification"
+                                            type = "checkbox"
+                                        Label:
+                                            cls = "form-check-label"
+                                            attrs = {"for": "bot-verification"}
+                                            text = "I'm not a robot"
+                                    P:
+                                        cls = "small text-secondary mb-0 mt-2"
+                                        text = "Demo verification only; bot protection is not connected."
+                                A:
+                                    cls = "btn btn-dark w-100"
+                                    href = "/customer/account/"
+                                    text = "Create an account"
+                            P:
+                                cls = "small text-secondary mt-3 mb-0"
+                                text = "Demo only: account registration is not connected."
+
+
+enamldef CustomerLogoutPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow text-center"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-7"
+                    Div:
+                        cls = "display-4 text-success mb-3"
+                        attrs = {"aria-hidden": "true"}
+                        text = "✓"
+                    H1:
+                        cls = "display-6 fw-bold mb-3"
+                        text = "You are signed out"
+                    P:
+                        cls = "text-secondary mb-4"
+                        text = "You have been successfully logged out of your account."
+                    Div:
+                        cls = "d-flex flex-wrap justify-content-center gap-2"
+                        A:
+                            cls = "btn btn-dark"
+                            href = "/"
+                            text = "Return to home"
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/customer/account/login/"
+                            text = "Sign in again"
+
+
+enamldef CustomerAccountPage(BasePage): page:
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5"
+            Div:
+                cls = "d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"
+                Div:
+                    P:
+                        cls = "text-uppercase small text-secondary fw-semibold mb-2"
+                        text = "Your account"
+                    H1:
+                        cls = "display-6 fw-bold mb-0"
+                        text = "Hello, Alex"
+                A:
+                    cls = "btn btn-outline-dark btn-sm"
+                    href = "/customer/account/logout/"
+                    text = "Sign out"
+            Div:
+                cls = "row g-4"
+                Div:
+                    cls = "col-lg-6"
+                    Section:
+                        cls = "card h-100"
+                        Div:
+                            cls = "card-body p-4"
+                            Div:
+                                cls = "d-flex justify-content-between align-items-start gap-3 mb-3"
+                                H2:
+                                    cls = "h5 fw-semibold mb-0"
+                                    text = "Account information"
+                                A:
+                                    cls = "small link-dark"
+                                    href = "#edit-account"
+                                    text = "Edit"
+                            P:
+                                cls = "mb-1 fw-semibold"
+                                text = "Alex Morgan"
+                            P:
+                                cls = "text-secondary mb-3"
+                                text = "alex.morgan@example.com"
+                            A:
+                                cls = "small link-dark"
+                                href = "#change-password"
+                                text = "Change password"
+                Div:
+                    cls = "col-lg-6"
+                    Section:
+                        cls = "card h-100"
+                        Div:
+                            cls = "card-body p-4"
+                            Div:
+                                cls = "d-flex justify-content-between align-items-start gap-3 mb-3"
+                                H2:
+                                    cls = "h5 fw-semibold mb-0"
+                                    text = "Newsletter subscriptions"
+                                A:
+                                    cls = "small link-dark"
+                                    href = "#newsletter"
+                                    text = "Edit"
+                            P:
+                                cls = "text-secondary mb-0"
+                                text = "You are not subscribed to our newsletter."
+                Div:
+                    cls = "col-lg-6"
+                    Section:
+                        cls = "card h-100"
+                        Div:
+                            cls = "card-body p-4"
+                            Div:
+                                cls = "d-flex justify-content-between align-items-start gap-3 mb-3"
+                                H2:
+                                    cls = "h5 fw-semibold mb-0"
+                                    text = "Default billing address"
+                                A:
+                                    cls = "small link-dark"
+                                    href = "#edit-billing-address"
+                                    text = "Edit"
+                            P:
+                                cls = "text-secondary mb-0"
+                                text = "No default billing address saved."
+                Div:
+                    cls = "col-lg-6"
+                    Section:
+                        cls = "card h-100"
+                        Div:
+                            cls = "card-body p-4"
+                            Div:
+                                cls = "d-flex justify-content-between align-items-start gap-3 mb-3"
+                                H2:
+                                    cls = "h5 fw-semibold mb-0"
+                                    text = "Default shipping address"
+                                A:
+                                    cls = "small link-dark"
+                                    href = "#edit-shipping-address"
+                                    text = "Edit"
+                            P:
+                                cls = "text-secondary mb-0"
+                                text = "No default shipping address saved."
+                Div:
+                    cls = "col-12"
+                    Section:
+                        cls = "card"
+                        Div:
+                            cls = "card-body p-4"
+                            Div:
+                                cls = "d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"
+                                H2:
+                                    cls = "h5 fw-semibold mb-0"
+                                    text = "Recent orders"
+                                A:
+                                    cls = "small link-dark"
+                                    href = "#all-orders"
+                                    text = "View all orders"
+                            Div:
+                                cls = "table-responsive"
+                                Table:
+                                    cls = "table align-middle mb-0"
+                                    THead:
+                                        Tr:
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = "Order"
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = "Date"
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = "Ship to"
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = "Total"
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = "Status"
+                                            Th:
+                                                attrs = {"scope": "col"}
+                                                text = ""
+                                    TBody:
+                                        Tr:
+                                            Th:
+                                                attrs = {"scope": "row"}
+                                                text = "#NP-1048"
+                                            Td:
+                                                text = "Dec 8, 2026"
+                                            Td:
+                                                text = "Alex Morgan"
+                                            Td:
+                                                text = "$218.00"
+                                            Td:
+                                                Span:
+                                                    cls = "badge text-bg-success"
+                                                    text = "Delivered"
+                                            Td:
+                                                A:
+                                                    cls = "link-dark small"
+                                                    href = "#order-1048"
+                                                    text = "View"
+                                        Tr:
+                                            Th:
+                                                attrs = {"scope": "row"}
+                                                text = "#NP-1021"
+                                            Td:
+                                                text = "Nov 21, 2026"
+                                            Td:
+                                                text = "Alex Morgan"
+                                            Td:
+                                                text = "$89.00"
+                                            Td:
+                                                Span:
+                                                    cls = "badge text-bg-secondary"
+                                                    text = "Shipped"
+                                            Td:
+                                                A:
+                                                    cls = "link-dark small"
+                                                    href = "#order-1021"
+                                                    text = "View"
+            P:
+                cls = "small text-secondary mt-4 mb-0"
+                text = "Demo account information and orders are sample content only."

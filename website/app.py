@@ -13,7 +13,13 @@ from website.models.product import Product
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
 with enaml.imports():
-    from website.views.account import AccountPage
+    from website.views.customer_account import (
+        CustomerAccountPage,
+        CustomerCreateAccountPage,
+        CustomerForgotPasswordPage,
+        CustomerLoginPage,
+        CustomerLogoutPage,
+    )
     from website.views.blog import BlogPage
     from website.views.catalog import CatalogPage, ProductPage, FavoritesPage, ComparePage
     from website.views.cart import CartPage
@@ -183,7 +189,32 @@ async def contact(request):
 
 @app.get("/account")
 async def account(request):
-    return render(AccountPage(title="Your account"))
+    return render(CustomerLoginPage(title="Sign in"))
+
+
+@app.get("/customer/account/login/")
+async def customer_login(request):
+    return render(CustomerLoginPage(title="Sign in"))
+
+
+@app.get("/customer/account/forgot-password/")
+async def customer_forgot_password(request):
+    return render(CustomerForgotPasswordPage(title="Reset your password"))
+
+
+@app.get("/customer/account/create/")
+async def customer_create_account(request):
+    return render(CustomerCreateAccountPage(title="Create an account"))
+
+
+@app.get("/customer/account/logout/")
+async def customer_logout(request):
+    return render(CustomerLogoutPage(title="Signed out"))
+
+
+@app.get("/customer/account/")
+async def customer_account(request):
+    return render(CustomerAccountPage(title="My account"))
 
 
 @app.get("/favorites")
