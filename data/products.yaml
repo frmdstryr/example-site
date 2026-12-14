@@ -7,10 +7,15 @@ categories:
         slug: everyday-sneakers
         price: 89.00
         description: A versatile low-top sneaker with a cushioned sole.
+        images:
+          - https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85
+          - https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1000&q=85
       - name: Trail Runner
         slug: trail-runner
         price: 124.00
         description: A lightweight running shoe with reliable all-terrain grip.
+        images:
+          - https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&w=1000&q=85
   - name: Accessories
     slug: accessories
     description: Thoughtful finishing touches for daily life.
@@ -19,10 +24,15 @@ categories:
         slug: canvas-backpack
         price: 64.00
         description: A durable carry-all with room for daily essentials.
+        images:
+          - https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=85
+          - https://images.unsplash.com/photo-1622560480654-d96214fdc887?auto=format&fit=crop&w=1000&q=85
       - name: Minimal Watch
         slug: minimal-watch
         price: 129.00
         description: An understated timepiece with a clean, easy-to-read dial.
+        images:
+          - https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85
   - name: Electronics
     slug: electronics
     description: Useful technology for work, travel, and downtime.
@@ -31,10 +41,15 @@ categories:
         slug: studio-headphones
         price: 149.00
         description: Comfortable over-ear headphones with rich everyday sound.
+        images:
+          - https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85
+          - https://images.unsplash.com/photo-1484704849700-f032a568e944?auto=format&fit=crop&w=1000&q=85
       - name: Portable Speaker
         slug: portable-speaker
         price: 79.00
         description: A compact Bluetooth speaker for music at home or on the go.
+        images:
+          - https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=1000&q=85
   - name: Home
     slug: home
     description: Everyday objects designed to make a space feel like home.
@@ -43,10 +58,15 @@ categories:
         slug: ceramic-pour-over-set
         price: 42.00
         description: A handmade ceramic dripper and matching coffee cup.
+        images:
+          - https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1000&q=85
+          - https://images.unsplash.com/photo-1517668808822-9ebb02f2a0e6?auto=format&fit=crop&w=1000&q=85
       - name: Linen Throw
         slug: linen-throw
         price: 96.00
         description: A soft, breathable throw woven from natural linen.
+        images:
+          - https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1000&q=85
   - name: Apparel
     slug: apparel
     description: Comfortable wardrobe staples made for repeat wear.
@@ -55,7 +75,78 @@ categories:
         slug: everyday-cotton-tee
         price: 32.00
         description: A relaxed-fit cotton tee with a soft, substantial feel.
+        images:
+          - https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1000&q=85
+          - https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=1000&q=85
       - name: Utility Overshirt
         slug: utility-overshirt
         price: 88.00
         description: A versatile layering piece with practical front pockets.
+        images:
+          - https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=1000&q=85
+      - name: Classic Oxford Shirt
+        slug: classic-oxford-shirt
+        price: 74.00
+        description: A crisp cotton button-down for workdays and weekends.
+        images:
+          - https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=1000&q=85
+      - name: Merino Crewneck
+        slug: merino-crewneck
+        price: 118.00
+        description: A lightweight merino sweater with a comfortable everyday fit.
+        images:
+          - https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=1000&q=85
+      - name: Weekend Hoodie
+        slug: weekend-hoodie
+        price: 68.00
+        description: A soft fleece hoodie with a relaxed shape and roomy pockets.
+        images:
+          - https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=1000&q=85
+      - name: Straight-Leg Chinos
+        slug: straight-leg-chinos
+        price: 82.00
+        description: Versatile cotton chinos with a clean straight-leg silhouette.
+        images:
+          - https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=1000&q=85
+      - name: Linen Button-Down
+        slug: linen-button-down
+        price: 79.00
+        description: A breathable linen shirt for warm days and easy layering.
+        images:
+          - https://images.unsplash.com/photo-1603252109303-2751441dd157?auto=format&fit=crop&w=1000&q=85
+      - name: Everyday Denim
+        slug: everyday-denim
+        price: 94.00
+        description: Durable five-pocket jeans with a comfortable straight fit.
+        images:
+          - https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=1000&q=85
+      - name: Quilted Jacket
+        slug: quilted-jacket
+        price: 156.00
+        description: A lightweight quilted layer for cool mornings and evenings.
+        images:
+          - https://images.unsplash.com/photo-1544923246-77307dd654cb?auto=format&fit=crop&w=1000&q=85
+      - name: Ribbed Tank
+        slug: ribbed-tank
+        price: 28.00
+        description: A soft ribbed cotton tank designed for layering or wearing solo.
+        images:
+          - https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=1000&q=85
+      - name: Relaxed Joggers
+        slug: relaxed-joggers
+        price: 58.00
+        description: Comfortable cotton-blend joggers with an easy tapered leg.
+        images:
+          - https://images.unsplash.com/photo-1580906853149-f82f1fa5c4c6?auto=format&fit=crop&w=1000&q=85
+      - name: Wool Cardigan
+        slug: wool-cardigan
+        price: 132.00
+        description: A cozy button-front cardigan knitted from a soft wool blend.
+        images:
+          - https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=1000&q=85
+      - name: Lightweight Rain Jacket
+        slug: lightweight-rain-jacket
+        price: 142.00
+        description: A packable water-resistant shell for unpredictable weather.
+        images:
+          - https://images.unsplash.com/photo-1545594861-3bef43ff2fc8?auto=format&fit=crop&w=1000&q=85

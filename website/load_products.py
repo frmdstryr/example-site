@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import create_async_engine
 from website import settings
 from website.models import api  # noqa: F401
 from website.models.category import Category
-from website.models.product import Product, ProductCategory
+from website.models.product import Product, ProductCategory, ProductImage
 
 
 DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "products.yaml"
@@ -52,6 +52,14 @@ async def load_products(path):
                     product=product,
                     category=category,
                 )
+                for order, image_url in enumerate(product_data.get("images", [])):
+                    await ProductImage.objects.get_or_create(
+                        product=product,
+                        url=image_url,
+                        description=product_data["name"],
+                        display=order == 0,
+                        order=order,
+                    )
     finally:
         await engine.dispose()
 

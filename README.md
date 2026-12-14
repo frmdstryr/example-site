@@ -15,7 +15,7 @@ Open <http://localhost:8000>. The catalog reads products and categories from the
 
 ## Load example products
 
-With the project dependencies installed, load the example categories and products into the configured database:
+With the project dependencies installed, load the example categories, products, and product images into the configured database. Some products have multiple images, and Apparel includes 13 products:
 
 ```bash
 python -m website.load_products
@@ -27,7 +27,7 @@ By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `
 
 - `/` — storefront home
 - `/shop` and `/category/<category>` — catalog / category listing
-- `/products/<id>` — product details
+- `/products/<slug>` — product details
 - `/cart` and `/checkout` — cart and checkout flow mockups
 - `/favorites` and `/compare` — saved items and product comparison
 - `/account` — sign-in form mockup
@@ -38,5 +38,7 @@ By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `
 ## Project layout
 
 - `website/views/*.enaml` — pages composed from enaml-web HTML nodes (no raw HTML template strings)
-- `website/app.py` — Sanic routes and sample data
+- `website/app.py` — Sanic routes and database setup
+- `website/load_products.py` — YAML catalog importer
+- `data/products.yaml` — sample categories, products, and image URLs
 - `website/static/css/site.css` — Bootstrap customizations

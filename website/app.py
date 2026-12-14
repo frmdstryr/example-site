@@ -94,6 +94,7 @@ def render(view):
 async def prepare_products(products):
     for product in products:
         await product.images.load()
+        product.images.sort(key=lambda image: image.order)
         await product.categories.load()
     return products
 
