@@ -23,6 +23,15 @@ python -m website.load_products
 
 By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `sqlite+aiosqlite:///data.db`). Pass a different YAML file as the first argument to load another catalog.
 
+## Run tests
+
+Install the development dependencies and run the test suite with pytest:
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
 ## Pages
 
 - `/` — storefront home
