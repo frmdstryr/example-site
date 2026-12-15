@@ -7,6 +7,9 @@ SITE_NAME = "North & Pine"
 
 SESSION_COOKIE = "north_pine_session"
 SESSION_LIFETIME = timedelta(days=14)
+TWO_FACTOR_CHALLENGE_COOKIE = "north_pine_2fa"
+TWO_FACTOR_CHALLENGE_LIFETIME = timedelta(minutes=5)
+TWO_FACTOR_MAX_LOGIN_ATTEMPTS = 5
 
 # Password
 PASSWORD_HASH_ITERATIONS = 600_000

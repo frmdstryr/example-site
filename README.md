@@ -12,6 +12,7 @@ python -m website.app
 ```
 
 Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Account creation, login, logout, and password reset use database-backed `User` records. Password reset emails require `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `PUBLIC_BASE_URL`; configure `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, and `SMTP_STARTTLS` as needed. Cart data remains in-memory demo data, and contact and checkout forms do not submit orders or process payments.
+Customers can opt into authenticator-app two-factor authentication during signup or later from their account page. Setup remains pending until a scanned TOTP code is verified; sign-in then requires a password and a six-digit authenticator code.
 
 ## Load example products
 
@@ -45,6 +46,7 @@ pytest
 - `/customer/account/reset-password/` — set a new password from a reset link
 - `/customer/account/logout/` — signed-out confirmation and session revocation
 - `/customer/account/` — signed-in account overview with sample order/address details
+- `/customer/account/verify-2fa/` — second-factor sign-in verification
 - `/about`, `/delivery`, `/faq`, `/contact` — store information pages
 - `/journal` — editorial/blog page
 - Unknown routes — enaml-web 404 page

@@ -82,6 +82,59 @@ enamldef CustomerLoginPage(BasePage): page:
                             text = "Create an account"
 
 
+enamldef CustomerTwoFactorPage(BasePage): page:
+    attr error_message = ""
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-7 col-xl-6"
+                    H1:
+                        cls = "display-6 fw-bold mb-2"
+                        text = "Verify your sign-in"
+                    P:
+                        cls = "text-secondary mb-4"
+                        text = "Enter the six-digit code from your authenticator app."
+                    Form:
+                        action = "/customer/account/verify-2fa/"
+                        method = "post"
+                        Conditional:
+                            condition << bool(page.error_message)
+                            Div:
+                                cls = "alert alert-danger"
+                                attrs = {"role": "alert"}
+                                text << page.error_message
+                        Div:
+                            cls = "mb-3"
+                            Label:
+                                cls = "form-label"
+                                attrs = {"for": "two-factor-code"}
+                                text = "Authenticator code"
+                            Input:
+                                cls = "form-control"
+                                id = "two-factor-code"
+                                name = "code"
+                                type = "text"
+                                attrs = {
+                                    "inputmode": "numeric",
+                                    "autocomplete": "one-time-code",
+                                    "pattern": "[0-9]{6}",
+                                    "maxlength": "6",
+                                    "required": "required",
+                                }
+                        Button:
+                            cls = "btn btn-dark w-100"
+                            type = "submit"
+                            text = "Verify and sign in"
+                    A:
+                        cls = "small link-secondary d-block mt-3"
+                        href = "/customer/account/login/"
+                        text = "Cancel and return to sign in"
+
+
 enamldef CustomerForgotPasswordPage(BasePage): page:
     attr error_message = ""
     attr success_message = ""
@@ -301,6 +354,18 @@ enamldef CustomerCreateAccountPage(BasePage): page:
                                         name = "password_confirm"
                                         type = "password"
                                         attrs = {"autocomplete": "new-password", "required": "required"}
+                                Div:
+                                    cls = "form-check mb-4"
+                                    Input:
+                                        cls = "form-check-input"
+                                        id = "create-enable-two-factor"
+                                        name = "enable_two_factor"
+                                        type = "checkbox"
+                                        value = "on"
+                                    Label:
+                                        cls = "form-check-label"
+                                        attrs = {"for": "create-enable-two-factor"}
+                                        text = "Set up two-factor authentication with an authenticator app"
                                 Button:
                                     cls = "btn btn-dark w-100"
                                     type = "submit"
@@ -341,6 +406,11 @@ enamldef CustomerLogoutPage(BasePage): page:
 enamldef CustomerAccountPage(BasePage): page:
     attr user_name = ""
     attr user_email = ""
+    attr two_factor_enabled = False
+    attr two_factor_pending = False
+    attr two_factor_qr_code = ""
+    attr error_message = ""
+    attr success_message = ""
     Block:
         block = parent.content
         Main:
@@ -363,6 +433,109 @@ enamldef CustomerAccountPage(BasePage): page:
                         text = "Sign out"
             Div:
                 cls = "row g-4"
+                Div:
+                    cls = "col-12"
+                    Section:
+                        cls = "card"
+                        Div:
+                            cls = "card-body p-4"
+                            H2:
+                                cls = "h5 fw-semibold"
+                                text = "Two-factor authentication"
+                            Conditional:
+                                condition << bool(page.error_message)
+                                Div:
+                                    cls = "alert alert-danger"
+                                    attrs = {"role": "alert"}
+                                    text << page.error_message
+                            Conditional:
+                                condition << bool(page.success_message)
+                                Div:
+                                    cls = "alert alert-success"
+                                    attrs = {"role": "status"}
+                                    text << page.success_message
+                            Conditional:
+                                condition << page.two_factor_enabled
+                                P:
+                                    cls = "text-secondary"
+                                    text = "Two-factor authentication is enabled for this account."
+                                Form:
+                                    action = "/customer/account/two-factor/disable/"
+                                    method = "post"
+                                    Div:
+                                        cls = "mb-3"
+                                        Label:
+                                            cls = "form-label"
+                                            attrs = {"for": "disable-two-factor-code"}
+                                            text = "Enter an authenticator code to disable it"
+                                        Input:
+                                            cls = "form-control"
+                                            id = "disable-two-factor-code"
+                                            name = "code"
+                                            type = "text"
+                                            attrs = {
+                                                "inputmode": "numeric",
+                                                "autocomplete": "one-time-code",
+                                                "pattern": "[0-9]{6}",
+                                                "maxlength": "6",
+                                                "required": "required",
+                                            }
+                                    Button:
+                                        cls = "btn btn-outline-danger"
+                                        type = "submit"
+                                        text = "Disable two-factor authentication"
+                            Conditional:
+                                condition << not page.two_factor_enabled and not page.two_factor_pending
+                                Div:
+                                    P:
+                                        cls = "text-secondary"
+                                        text = "Add an extra layer of security by requiring a code from your authenticator app when you sign in."
+                                    Form:
+                                        action = "/customer/account/two-factor/setup/"
+                                        method = "post"
+                                        Button:
+                                            cls = "btn btn-dark"
+                                            type = "submit"
+                                            text = "Set up two-factor authentication"
+                            Conditional:
+                                condition << page.two_factor_pending
+                                Div:
+                                    P:
+                                        cls = "text-secondary"
+                                        text = "Scan this QR code with your authenticator app, then enter the six-digit code to finish setup."
+                                    Img:
+                                        cls = "img-thumbnail mb-3"
+                                        attrs = {
+                                            "src": page.two_factor_qr_code,
+                                            "alt": "Authenticator setup QR code",
+                                            "width": "220",
+                                            "height": "220",
+                                        }
+                                    Form:
+                                        action = "/customer/account/two-factor/enable/"
+                                        method = "post"
+                                        Div:
+                                            cls = "mb-3"
+                                            Label:
+                                                cls = "form-label"
+                                                attrs = {"for": "enable-two-factor-code"}
+                                                text = "Authenticator code"
+                                            Input:
+                                                cls = "form-control"
+                                                id = "enable-two-factor-code"
+                                                name = "code"
+                                                type = "text"
+                                                attrs = {
+                                                    "inputmode": "numeric",
+                                                    "autocomplete": "one-time-code",
+                                                    "pattern": "[0-9]{6}",
+                                                    "maxlength": "6",
+                                                    "required": "required",
+                                                }
+                                        Button:
+                                            cls = "btn btn-dark"
+                                            type = "submit"
+                                            text = "Verify and enable"
                 Div:
                     cls = "col-lg-6"
                     Section:

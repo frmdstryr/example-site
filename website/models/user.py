@@ -62,3 +62,24 @@ class PasswordResetToken(SQLModel):
 
     class Meta:
         db_table = "password_reset_token"
+
+
+class UserTwoFactor(SQLModel):
+    id = Int().tag(primary_key=True)
+    user = Typed(User).tag(nullable=False, unique=True, ondelete="CASCADE")
+    secret = Str()
+    pending_secret = Str()
+    enabled = Bool()
+
+    class Meta:
+        db_table = "user_two_factor"
+
+
+class TOTPLoginChallenge(SQLModel):
+    id = Str().tag(primary_key=True, length=64)
+    user = Typed(User).tag(nullable=False, ondelete="CASCADE")
+    attempts = Int()
+    created = Typed(datetime, factory=datetime.now)
+
+    class Meta:
+        db_table = "totp_login_challenge"

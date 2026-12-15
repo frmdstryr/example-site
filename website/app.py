@@ -20,7 +20,19 @@ from website import settings
 from website.auth import DUMMY_PASSWORD_HASH, hash_password, verify_password
 from website.models.category import Category
 from website.models.product import Product
-from website.models.user import PasswordResetToken, User, UserSession
+from website.models.user import (
+    PasswordResetToken,
+    TOTPLoginChallenge,
+    User,
+    UserSession,
+    UserTwoFactor,
+)
+from website.totp import (
+    generate_totp_secret,
+    provisioning_uri,
+    qr_code_data_uri,
+    verify_totp,
+)
 
 # Retain the module-level aliases used by existing callers and tests.
 SESSION_COOKIE = settings.SESSION_COOKIE
@@ -36,6 +48,7 @@ with enaml.imports():
         CustomerLoginPage,
         CustomerLogoutPage,
         CustomerPasswordResetPage,
+        CustomerTwoFactorPage,
     )
     from website.views.blog import BlogPage
     from website.views.catalog import CatalogPage, ProductPage, FavoritesPage, ComparePage
@@ -204,7 +217,47 @@ async def create_session_response(request, user):
         secure=request.scheme == "https",
         samesite="Lax",
     )
+    result.cookies.delete_cookie(settings.TWO_FACTOR_CHALLENGE_COOKIE, path="/")
     return result
+
+
+async def render_customer_account(request, user, error_message="", success_message=""):
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    qr_code = ""
+    if two_factor and two_factor.pending_secret:
+        uri = provisioning_uri(user.email, two_factor.pending_secret)
+        qr_code = qr_code_data_uri(uri)
+    page = CustomerAccountPage(
+        title="My account",
+        user_name=user.name,
+        user_email=user.email,
+        two_factor_enabled=bool(two_factor and two_factor.enabled),
+        two_factor_pending=bool(two_factor and two_factor.pending_secret),
+        two_factor_qr_code=qr_code,
+        error_message=error_message,
+        success_message=success_message,
+    )
+    result = response.html(page.render(request=request))
+    result.headers["Cache-Control"] = "no-store"
+    return result
+
+
+async def get_login_challenge(request):
+    challenge_id = request.cookies.get(settings.TWO_FACTOR_CHALLENGE_COOKIE)
+    challenge = await TOTPLoginChallenge.objects.get(id=challenge_id) if challenge_id else None
+    if not challenge:
+        return None
+    if (
+        datetime.now() - challenge.created > settings.TWO_FACTOR_CHALLENGE_LIFETIME
+        or not challenge.user.enabled
+    ):
+        await challenge.delete()
+        return None
+    two_factor = await UserTwoFactor.objects.get(user=challenge.user.id)
+    if not two_factor or not two_factor.enabled or not two_factor.secret:
+        await challenge.delete()
+        return None
+    return challenge, two_factor
 
 
 @app.get("/")
@@ -305,7 +358,67 @@ async def customer_login_submit(request):
         )
         return response.html(page.render(request=request), status=401)
 
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    if two_factor and two_factor.enabled:
+        challenge = await TOTPLoginChallenge.objects.create(
+            id=secrets.token_urlsafe(32),
+            user=user,
+        )
+        result = response.redirect("/customer/account/verify-2fa/")
+        result.cookies.add_cookie(
+            settings.TWO_FACTOR_CHALLENGE_COOKIE,
+            challenge.id,
+            path="/",
+            max_age=int(settings.TWO_FACTOR_CHALLENGE_LIFETIME.total_seconds()),
+            httponly=True,
+            secure=request.scheme == "https",
+            samesite="Lax",
+        )
+        return result
+
     return await create_session_response(request, user)
+
+
+@app.get("/customer/account/verify-2fa/")
+async def customer_two_factor_verify(request):
+    if not await get_login_challenge(request):
+        result = response.redirect("/customer/account/login/")
+        result.cookies.delete_cookie(settings.TWO_FACTOR_CHALLENGE_COOKIE, path="/")
+        return result
+    page = CustomerTwoFactorPage(title="Verify your sign-in")
+    return response.html(page.render(request=request))
+
+
+@app.post("/customer/account/verify-2fa/")
+async def customer_two_factor_verify_submit(request):
+    challenge_data = await get_login_challenge(request)
+    if not challenge_data:
+        result = response.redirect("/customer/account/login/")
+        result.cookies.delete_cookie(settings.TWO_FACTOR_CHALLENGE_COOKIE, path="/")
+        return result
+
+    challenge, two_factor = challenge_data
+    code = request.form.get("code", "")
+    if not verify_totp(two_factor.secret, code):
+        challenge.attempts += 1
+        if challenge.attempts >= settings.TWO_FACTOR_MAX_LOGIN_ATTEMPTS:
+            await challenge.delete()
+            page = CustomerTwoFactorPage(
+                title="Verify your sign-in",
+                error_message="Too many incorrect codes. Sign in again to retry.",
+            )
+            result = response.html(page.render(request=request), status=401)
+            result.cookies.delete_cookie(settings.TWO_FACTOR_CHALLENGE_COOKIE, path="/")
+            return result
+        await challenge.save(update_fields=["attempts"])
+        page = CustomerTwoFactorPage(
+            title="Verify your sign-in",
+            error_message="That verification code is incorrect. Try again.",
+        )
+        return response.html(page.render(request=request), status=401)
+
+    await challenge.delete()
+    return await create_session_response(request, challenge.user)
 
 
 @app.get("/customer/account/forgot-password/")
@@ -417,6 +530,12 @@ async def customer_create_account_submit(request):
             error_message="An account with that email address already exists.",
         )
         return response.html(page.render(request=request), status=400)
+    if request.form.get("enable_two_factor", "").lower() in {"1", "true", "on"}:
+        await UserTwoFactor.objects.create(
+            user=user,
+            pending_secret=generate_totp_secret(),
+            enabled=False,
+        )
     return await create_session_response(request, user)
 
 
@@ -480,6 +599,9 @@ async def customer_reset_password_submit(request):
     sessions = await UserSession.objects.filter(user=user.id)
     for session in sessions:
         await session.delete()
+    challenges = await TOTPLoginChallenge.objects.filter(user=user.id)
+    for challenge in challenges:
+        await challenge.delete()
     return response.redirect("/customer/account/login/")
 
 
@@ -508,12 +630,68 @@ async def customer_account(request):
         if request.cookies.get(settings.SESSION_COOKIE):
             result.cookies.delete_cookie(settings.SESSION_COOKIE, path="/")
         return result
-    page = CustomerAccountPage(
-        title="My account",
-        user_name=user.name,
-        user_email=user.email,
+    return await render_customer_account(request, user)
+
+
+@app.post("/customer/account/two-factor/setup/")
+async def customer_two_factor_setup(request):
+    user = await get_session_user(request)
+    if not user:
+        return response.redirect("/customer/account/login/")
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    if two_factor and two_factor.enabled:
+        return response.redirect("/customer/account/")
+    if two_factor:
+        two_factor.pending_secret = generate_totp_secret()
+        await two_factor.save(update_fields=["pending_secret"])
+    else:
+        await UserTwoFactor.objects.create(
+            user=user,
+            pending_secret=generate_totp_secret(),
+            enabled=False,
+        )
+    return response.redirect("/customer/account/")
+
+
+@app.post("/customer/account/two-factor/enable/")
+async def customer_two_factor_enable(request):
+    user = await get_session_user(request)
+    if not user:
+        return response.redirect("/customer/account/login/")
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    if not two_factor or not two_factor.pending_secret:
+        return await render_customer_account(
+            request, user, error_message="Start two-factor setup before verifying a code."
+        )
+    if not verify_totp(two_factor.pending_secret, request.form.get("code", "")):
+        return await render_customer_account(
+            request, user, error_message="That verification code is incorrect. Try again."
+        )
+    two_factor.secret = two_factor.pending_secret
+    two_factor.pending_secret = ""
+    two_factor.enabled = True
+    await two_factor.save(update_fields=["secret", "pending_secret", "enabled"])
+    return await render_customer_account(
+        request, user, success_message="Two-factor authentication is now enabled."
     )
-    return response.html(page.render(request=request))
+
+
+@app.post("/customer/account/two-factor/disable/")
+async def customer_two_factor_disable(request):
+    user = await get_session_user(request)
+    if not user:
+        return response.redirect("/customer/account/login/")
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    if not two_factor or not two_factor.enabled:
+        return await render_customer_account(request, user)
+    if not verify_totp(two_factor.secret, request.form.get("code", "")):
+        return await render_customer_account(
+            request, user, error_message="That verification code is incorrect. Try again."
+        )
+    await two_factor.delete()
+    return await render_customer_account(
+        request, user, success_message="Two-factor authentication has been disabled."
+    )
 
 
 @app.get("/favorites")

@@ -6,6 +6,10 @@ import pytest
 import pytest_asyncio
 from atomdb.sql import SQLModelManager
 from sqlalchemy.ext.asyncio import create_async_engine
+import base64
+import hashlib
+import hmac
+import time
 
 from website import settings
 from website.app import (
@@ -17,10 +21,29 @@ from website.app import (
     customer_logout_submit,
     customer_reset_password,
     customer_reset_password_submit,
+    customer_two_factor_disable,
+    customer_two_factor_enable,
+    customer_two_factor_setup,
+    customer_two_factor_verify_submit,
 )
 from website.auth import hash_password, verify_password
 from website.models import api
-from website.models.user import PasswordResetToken, User, UserSession
+from website.models.user import (
+    PasswordResetToken,
+    User,
+    UserSession,
+    UserTwoFactor,
+)
+from website.totp import verify_totp
+
+
+def _totp_code(secret, at_time=None):
+    key = base64.b32decode(secret + "=" * (-len(secret) % 8))
+    counter = int((time.time() if at_time is None else at_time) // 30)
+    digest = hmac.new(key, counter.to_bytes(8, "big"), hashlib.sha1).digest()
+    offset = digest[-1] & 0x0F
+    value = int.from_bytes(digest[offset : offset + 4], "big") & 0x7FFFFFFF
+    return f"{value % 1_000_000:06d}"
 
 
 @pytest_asyncio.fixture
@@ -113,6 +136,138 @@ async def test_account_creation_validates_and_creates_a_signed_in_user(database)
     duplicate = await customer_create_account_submit(request)
     assert duplicate.status == 400
     assert len(await User.objects.filter(email=user.email)) == 1
+
+
+@pytest.mark.asyncio
+async def test_two_factor_signup_setup_and_login_challenge(database):
+    created = await customer_create_account_submit(
+        SimpleNamespace(
+            form={
+                "first_name": "Taylor",
+                "last_name": "Customer",
+                "email": "2fa@example.com",
+                "password": "a strong password",
+                "password_confirm": "a strong password",
+                "enable_two_factor": "on",
+            },
+            cookies={},
+            scheme="http",
+        )
+    )
+    user = await User.objects.get(email="2fa@example.com")
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    assert created.status == 302
+    assert two_factor.pending_secret
+    assert not two_factor.enabled
+
+    account = await customer_account(
+        SimpleNamespace(
+            cookies={SESSION_COOKIE: created.cookies.get_cookie(SESSION_COOKIE).value},
+            scheme="http",
+        )
+    )
+    assert account.status == 200
+    assert b"data:image/png;base64," in account.body
+
+    enabled = await customer_two_factor_enable(
+        SimpleNamespace(
+            form={"code": _totp_code(two_factor.pending_secret)},
+            cookies={SESSION_COOKIE: created.cookies.get_cookie(SESSION_COOKIE).value},
+            scheme="http",
+        )
+    )
+    assert enabled.status == 200
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    assert two_factor.enabled
+    assert not two_factor.pending_secret
+
+    await customer_logout_submit(
+        SimpleNamespace(
+            cookies={SESSION_COOKIE: created.cookies.get_cookie(SESSION_COOKIE).value},
+            scheme="http",
+        )
+    )
+    login = await customer_login_submit(
+        SimpleNamespace(
+            form={"email": user.email, "password": "a strong password"},
+            cookies={},
+            scheme="http",
+        )
+    )
+    assert login.status == 302
+    assert login.headers["location"] == "/customer/account/verify-2fa/"
+    challenge_cookie = login.cookies.get_cookie(settings.TWO_FACTOR_CHALLENGE_COOKIE)
+    assert challenge_cookie is not None
+    assert await UserSession.objects.filter(user=user.id) == []
+
+    invalid = await customer_two_factor_verify_submit(
+        SimpleNamespace(
+            form={"code": "invalid"},
+            cookies={settings.TWO_FACTOR_CHALLENGE_COOKIE: challenge_cookie.value},
+            scheme="http",
+        )
+    )
+    assert invalid.status == 401
+    assert await UserSession.objects.filter(user=user.id) == []
+
+    verified = await customer_two_factor_verify_submit(
+        SimpleNamespace(
+            form={"code": _totp_code(two_factor.secret)},
+            cookies={settings.TWO_FACTOR_CHALLENGE_COOKIE: challenge_cookie.value},
+            scheme="http",
+        )
+    )
+    assert verified.status == 302
+    assert verified.cookies.get_cookie(SESSION_COOKIE) is not None
+    assert await UserSession.objects.filter(user=user.id)
+
+
+@pytest.mark.asyncio
+async def test_two_factor_can_be_enabled_and_disabled_from_account_settings(database):
+    user = await User.objects.create(
+        name="Test Customer",
+        email="settings@example.com",
+        enabled=True,
+        hashed_password=hash_password("correct horse battery staple"),
+    )
+    session = await UserSession.objects.create(user=user)
+    request_cookies = {SESSION_COOKIE: session.id}
+
+    setup = await customer_two_factor_setup(
+        SimpleNamespace(cookies=request_cookies, scheme="http")
+    )
+    assert setup.status == 302
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    assert two_factor.pending_secret
+
+    enabled = await customer_two_factor_enable(
+        SimpleNamespace(
+            form={"code": _totp_code(two_factor.pending_secret)},
+            cookies=request_cookies,
+            scheme="http",
+        )
+    )
+    assert enabled.status == 200
+    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    assert two_factor.enabled
+
+    disabled = await customer_two_factor_disable(
+        SimpleNamespace(
+            form={"code": _totp_code(two_factor.secret)},
+            cookies=request_cookies,
+            scheme="http",
+        )
+    )
+    assert disabled.status == 200
+    assert await UserTwoFactor.objects.get(user=user.id) is None
+
+
+@pytest.mark.asyncio
+async def test_totp_matches_rfc_6238_sha1_vector():
+    secret = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ"
+    assert verify_totp(secret, "287082", at_time=59)
+    assert not verify_totp(secret, "287083", at_time=59)
+    assert not verify_totp(secret, "not-a-code", at_time=59)
 
 
 @pytest.mark.asyncio

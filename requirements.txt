@@ -4,3 +4,4 @@ git+https://github.com/codelv/atom-db@sa-2
 sqlalchemy[asyncio]>=2.1.10
 aiosqlite
 PyYAML>=6.0
+qrcode[pil]>=7.4,<9
