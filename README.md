@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python -m website.app
 ```
 
-Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Login and logout use enabled `User` records and database-backed sessions. User password hashes must be generated with `website.auth.hash_password`; account creation and password reset are still mockups. Cart data remains in-memory demo data, and contact and checkout forms do not submit orders or process payments.
+Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Account creation, login, logout, and password reset use database-backed `User` records. Password reset emails require `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `PUBLIC_BASE_URL`; configure `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, and `SMTP_STARTTLS` as needed. Cart data remains in-memory demo data, and contact and checkout forms do not submit orders or process payments.
 
 ## Load example products
 
@@ -31,8 +31,9 @@ By default, the command reads `data/products.yaml` and uses `DATABASE_URL` (or `
 - `/cart` and `/checkout` — cart and checkout flow mockups
 - `/favorites` and `/compare` — saved items and product comparison
 - `/customer/account/login/` — sign-in form
-- `/customer/account/create/` — account registration form mockup
-- `/customer/account/forgot-password/` — password reset form mockup
+- `/customer/account/create/` — account registration
+- `/customer/account/forgot-password/` — request a password reset email
+- `/customer/account/reset-password/` — set a new password from a reset link
 - `/customer/account/logout/` — signed-out confirmation and session revocation
 - `/customer/account/` — signed-in account overview with sample order/address details
 - `/about`, `/delivery`, `/faq`, `/contact` — store information pages

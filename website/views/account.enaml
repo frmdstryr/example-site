@@ -83,6 +83,8 @@ enamldef CustomerLoginPage(BasePage): page:
 
 
 enamldef CustomerForgotPasswordPage(BasePage): page:
+    attr error_message = ""
+    attr success_message = ""
     Block:
         block = parent.content
         Main:
@@ -102,8 +104,20 @@ enamldef CustomerForgotPasswordPage(BasePage): page:
                         cls = "text-secondary mb-4"
                         text = "Enter the email address associated with your account."
                     Form:
-                        action = "#"
+                        action = "/customer/account/forgot-password/"
                         method = "post"
+                        Conditional:
+                            condition << bool(page.error_message)
+                            Div:
+                                cls = "alert alert-danger"
+                                attrs = {"role": "alert"}
+                                text << page.error_message
+                        Conditional:
+                            condition << bool(page.success_message)
+                            Div:
+                                cls = "alert alert-success"
+                                attrs = {"role": "status"}
+                                text << page.success_message
                         Div:
                             cls = "mb-3"
                             Label:
@@ -120,12 +134,80 @@ enamldef CustomerForgotPasswordPage(BasePage): page:
                             cls = "btn btn-dark"
                             type = "submit"
                             text = "Send reset link"
-                    P:
-                        cls = "small text-secondary mt-3"
-                        text = "Demo only: password reset is not connected."
+
+
+enamldef CustomerPasswordResetPage(BasePage): page:
+    attr token = ""
+    attr error_message = ""
+    attr can_reset = True
+    Block:
+        block = parent.content
+        Main:
+            cls = "container py-5 content-narrow"
+            Div:
+                cls = "row justify-content-center"
+                Div:
+                    cls = "col-lg-7 col-xl-6"
+                    H1:
+                        cls = "display-6 fw-bold mb-2"
+                        text = "Choose a new password"
+                    Conditional:
+                        condition << page.can_reset
+                        Form:
+                            action = "/customer/account/reset-password/"
+                            method = "post"
+                            Input:
+                                type = "hidden"
+                                name = "token"
+                                value << page.token
+                            Conditional:
+                                condition << bool(page.error_message)
+                                Div:
+                                    cls = "alert alert-danger"
+                                    attrs = {"role": "alert"}
+                                    text << page.error_message
+                            Div:
+                                cls = "mb-3"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "reset-new-password"}
+                                    text = "New password"
+                                Input:
+                                    cls = "form-control"
+                                    id = "reset-new-password"
+                                    name = "password"
+                                    type = "password"
+                                    attrs = {"autocomplete": "new-password", "required": "required"}
+                            Div:
+                                cls = "mb-4"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "reset-confirm-password"}
+                                    text = "Confirm new password"
+                                Input:
+                                    cls = "form-control"
+                                    id = "reset-confirm-password"
+                                    name = "password_confirm"
+                                    type = "password"
+                                    attrs = {"autocomplete": "new-password", "required": "required"}
+                            Button:
+                                cls = "btn btn-dark"
+                                type = "submit"
+                                text = "Update password"
+                    Conditional:
+                        condition << not page.can_reset
+                        Div:
+                            cls = "alert alert-danger"
+                            attrs = {"role": "alert"}
+                            text = "This password reset link is invalid or has expired. Request a new one to continue."
+                    A:
+                        cls = "small link-dark d-block mt-3"
+                        href = "/customer/account/forgot-password/"
+                        text = "Request another reset link"
 
 
 enamldef CustomerCreateAccountPage(BasePage): page:
+    attr error_message = ""
     Block:
         block = parent.content
         Main:
@@ -149,8 +231,14 @@ enamldef CustomerCreateAccountPage(BasePage): page:
                         Div:
                             cls = "card-body p-4 p-md-5"
                             Form:
-                                action = "#"
+                                action = "/customer/account/create/"
                                 method = "post"
+                                Conditional:
+                                    condition << bool(page.error_message)
+                                    Div:
+                                        cls = "alert alert-danger"
+                                        attrs = {"role": "alert"}
+                                        text << page.error_message
                                 Div:
                                     cls = "row g-3 mb-3"
                                     Div:
@@ -213,51 +301,10 @@ enamldef CustomerCreateAccountPage(BasePage): page:
                                         name = "password_confirm"
                                         type = "password"
                                         attrs = {"autocomplete": "new-password", "required": "required"}
-                                Div:
-                                    cls = "form-check mb-3"
-                                    Input:
-                                        cls = "form-check-input"
-                                        id = "newsletter-signup"
-                                        name = "newsletter"
-                                        type = "checkbox"
-                                    Label:
-                                        cls = "form-check-label"
-                                        attrs = {"for": "newsletter-signup"}
-                                        text = "Sign me up for the newsletter"
-                                Div:
-                                    cls = "form-check mb-4"
-                                    Input:
-                                        cls = "form-check-input"
-                                        id = "remote-assistance"
-                                        name = "remote_assistance"
-                                        type = "checkbox"
-                                    Label:
-                                        cls = "form-check-label"
-                                        attrs = {"for": "remote-assistance"}
-                                        text = "Allow remote shopping assistance"
-                                Div:
-                                    cls = "border rounded p-3 mb-4 bg-light"
-                                    Div:
-                                        cls = "form-check"
-                                        Input:
-                                            cls = "form-check-input"
-                                            id = "bot-verification"
-                                            name = "bot_verification"
-                                            type = "checkbox"
-                                        Label:
-                                            cls = "form-check-label"
-                                            attrs = {"for": "bot-verification"}
-                                            text = "I'm not a robot"
-                                    P:
-                                        cls = "small text-secondary mb-0 mt-2"
-                                        text = "Demo verification only; bot protection is not connected."
-                                A:
+                                Button:
                                     cls = "btn btn-dark w-100"
-                                    href = "/customer/account/"
+                                    type = "submit"
                                     text = "Create an account"
-                            P:
-                                cls = "small text-secondary mt-3 mb-0"
-                                text = "Demo only: account registration is not connected."
 
 
 enamldef CustomerLogoutPage(BasePage): page:

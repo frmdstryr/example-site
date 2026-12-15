@@ -51,3 +51,14 @@ class UserSession(SQLModel):
 
     class Meta:
         db_table = "user_session"
+
+
+class PasswordResetToken(SQLModel):
+    id = Int().tag(primary_key=True)
+    user = Typed(User).tag(nullable=False, unique=True, ondelete="CASCADE")
+    token_hash = Str().tag(nullable=False)
+    expires = Typed(datetime).tag(nullable=False)
+    created = Typed(datetime, factory=datetime.now)
+
+    class Meta:
+        db_table = "password_reset_token"
