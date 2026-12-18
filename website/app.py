@@ -1,10 +1,9 @@
-import asyncio
-import hashlib
+import json
 import os
-import re
 import secrets
 import smtplib
 from datetime import datetime
+from decimal import Decimal
 from urllib.parse import urlencode
 
 import enaml
@@ -25,12 +24,13 @@ from website.auth import (
     hash_password,
     provisioning_uri,
     qr_code_data_uri,
+    reset_token_hash,
     revoke_session,
     verify_password,
     verify_totp,
-    reset_token_hash
 )
 from website.emails import send_password_reset_email
+from website.models.cart import Cart, CartItem
 from website.models.category import Category
 from website.models.product import Product
 from website.models.user import (
@@ -45,6 +45,8 @@ from website.validators import _valid_email
 # Retain the module-level aliases used by existing callers and tests.
 SESSION_COOKIE = settings.SESSION_COOKIE
 SESSION_LIFETIME = settings.SESSION_LIFETIME
+CART_COOKIE = "north_pine_cart"
+WISHLIST_COOKIE = "north_pine_wishlist"
 
 # enaml-web needs its application set up before importing .enaml views.
 enaml_app = WebApplication()
@@ -92,50 +94,85 @@ async def attach_db(app):
     app.ctx.db = engine
 
 
-PRODUCTS = [
-    {
-        "id": 1,
-        "name": "Everyday Sneakers",
-        "category": "Footwear",
-        "price": 89.00,
-        "description": "A comfortable everyday sneaker with a timeless, versatile profile.",
-        "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=85",
-    },
-    {
-        "id": 2,
-        "name": "Canvas Backpack",
-        "category": "Accessories",
-        "price": 64.00,
-        "description": "A durable carry-all with room for daily essentials and weekend plans.",
-        "image": "https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=1000&q=85",
-    },
-    {
-        "id": 3,
-        "name": "Minimal Watch",
-        "category": "Accessories",
-        "price": 129.00,
-        "description": "A clean, understated timepiece made to go anywhere.",
-        "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=1000&q=85",
-    },
-    {
-        "id": 4,
-        "name": "Studio Headphones",
-        "category": "Electronics",
-        "price": 149.00,
-        "description": "Comfortable over-ear listening with rich sound for every day.",
-        "image": "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=1000&q=85",
-    },
-]
+async def get_cart(request: Request, create: bool = False) -> Cart | None:
+    user = await get_session_user(request)
+    cart_id = request.cookies.get(CART_COOKIE, "")
+    cart = None
+    if cart_id.isascii() and cart_id.isdecimal() and len(cart_id) <= 19:
+        numeric_cart_id = int(cart_id)
+        if 0 < numeric_cart_id <= 2**63 - 1:
+            cart = await Cart.objects.get(id=numeric_cart_id)
+        if cart and cart.user and (not user or cart.user.id != user.id):
+            cart = None
 
-CART = {1: 1, 3: 1}
+    if cart is None and user:
+        cart = await Cart.objects.get(user=user.id)
+
+    if cart is None and create:
+        cart = await Cart.objects.create(
+            id=secrets.randbits(63) or 1,
+            user=user,
+        )
+    elif cart and user and not cart.user:
+        cart.user = user
+        await cart.save(update_fields=["user"])
+
+    return cart
 
 
-def cart_items():
-    return [
-        {**product, "quantity": CART[product["id"]]}
-        for product in PRODUCTS
-        if product["id"] in CART
-    ]
+async def cart_items(cart: Cart | None) -> list[dict]:
+    if not cart:
+        return []
+
+    result = []
+    items = await CartItem.objects.filter(cart=cart.id)
+    for item in items:
+        product = item.product
+        await product.images.load()
+        product.images.sort(key=lambda image: image.order)
+        price = product.sale_price or product.price
+        result.append(
+            {
+                "id": item.id,
+                "product_id": product.id,
+                "name": product.name,
+                "price": price,
+                "quantity": item.quantity,
+                "subtotal": price * item.quantity,
+                "image": product.images[0].url if product.images else "",
+                "config": item.config or {},
+                "config_json": json.dumps(item.config or {}, sort_keys=True),
+            }
+        )
+    return result
+
+
+def wishlist_product_ids(request: Request) -> list[int]:
+    ids = []
+    for value in request.cookies.get(WISHLIST_COOKIE, "").split(","):
+        if not value.isascii() or not value.isdecimal() or len(value) > 19:
+            continue
+        product_id = int(value)
+        if 0 < product_id <= 2**63 - 1 and product_id not in ids:
+            ids.append(product_id)
+        if len(ids) == 100:
+            break
+    return ids
+
+
+def cart_response(request: Request, cart: Cart | None, location: str = "/cart"):
+    result = response.redirect(location)
+    if cart:
+        result.cookies.add_cookie(
+            CART_COOKIE,
+            str(cart.id),
+            path="/",
+            max_age=int(SESSION_LIFETIME.total_seconds()),
+            httponly=True,
+            secure=request.scheme == "https",
+            samesite="Lax",
+        )
+    return result
 
 
 def render(view):
@@ -252,15 +289,179 @@ async def product_detail(request: Request, slug: str) -> HTTPResponse:
 
 @app.get("/cart")
 async def cart(request: Request) -> HTTPResponse:
+    cart = await get_cart(request)
+    items = await cart_items(cart)
+    upsells = await Product.objects.filter(active=True)
+    upsells = [
+        product
+        for product in upsells
+        if product.id not in {item["product_id"] for item in items}
+    ][:3]
+    await prepare_products(upsells)
+    discount_message = request.args.get("discount_message", "")
+    shipping_message = request.args.get("shipping_message", "")
+    message = request.args.get("message", "")
+    subtotal = sum((item["subtotal"] for item in items), Decimal("0.00"))
     return response.html(
-        CartPage(items=cart_items(), title="Your cart").render(request=request)
+        CartPage(
+            items=items,
+            upsells=upsells,
+            subtotal=subtotal,
+            tax=Decimal("0.00"),
+            total=subtotal,
+            discount_message=discount_message,
+            shipping_message=shipping_message,
+            message=message,
+            title="Your cart",
+        ).render(request=request)
     )
+
+
+@app.post("/cart/add/<product_id:int>")
+async def cart_add(request: Request, product_id: int) -> HTTPResponse:
+    product = await Product.objects.get(id=product_id, active=True)
+    if not product:
+        raise NotFound("Product not found")
+
+    cart = await get_cart(request, create=True)
+    try:
+        config = json.loads(request.form.get("config", "{}"))
+    except (TypeError, ValueError):
+        config = None
+    if not isinstance(config, dict):
+        return cart_response(
+            request, cart, "/cart?" + urlencode({"message": "Invalid configuration"})
+        )
+
+    quantity_text = request.form.get("quantity", "1")
+    try:
+        quantity = int(quantity_text)
+    except (TypeError, ValueError):
+        quantity = 0
+    if not 1 <= quantity <= 99:
+        return cart_response(
+            request,
+            cart,
+            "/cart?" + urlencode({"message": "Quantity must be between 1 and 99"}),
+        )
+
+    item = await CartItem.objects.get(cart=cart.id, product=product.id, config=config)
+    if item:
+        item.quantity = min(99, item.quantity + quantity)
+        await item.save(update_fields=["quantity"])
+    else:
+        await CartItem.objects.create(
+            cart=cart,
+            product=product,
+            config=config,
+            quantity=quantity,
+        )
+    return cart_response(request, cart)
+
+
+@app.post("/cart/update/<item_id:int>")
+async def cart_update(request: Request, item_id: int) -> HTTPResponse:
+    cart = await get_cart(request)
+    item = await CartItem.objects.get(id=item_id, cart=cart.id) if cart else None
+    if not item:
+        raise NotFound("Cart item not found")
+
+    try:
+        quantity = int(request.form.get("quantity", ""))
+    except (TypeError, ValueError):
+        quantity = 0
+    if not 1 <= quantity <= 99:
+        return cart_response(
+            request,
+            cart,
+            "/cart?" + urlencode({"message": "Quantity must be between 1 and 99"}),
+        )
+    item.quantity = quantity
+    await item.save(update_fields=["quantity"])
+    return cart_response(request, cart)
+
+
+@app.post("/cart/configure/<item_id:int>")
+async def cart_configure(request: Request, item_id: int) -> HTTPResponse:
+    cart = await get_cart(request)
+    item = await CartItem.objects.get(id=item_id, cart=cart.id) if cart else None
+    if not item:
+        raise NotFound("Cart item not found")
+    try:
+        config = json.loads(request.form.get("config", "{}"))
+    except (TypeError, ValueError):
+        config = None
+    if not isinstance(config, dict):
+        return cart_response(
+            request, cart, "/cart?" + urlencode({"message": "Invalid configuration"})
+        )
+    item.config = config
+    await item.save(update_fields=["config"])
+    return cart_response(request, cart)
+
+
+@app.post("/cart/remove/<item_id:int>")
+async def cart_remove(request: Request, item_id: int) -> HTTPResponse:
+    cart = await get_cart(request)
+    item = await CartItem.objects.get(id=item_id, cart=cart.id) if cart else None
+    if not item:
+        raise NotFound("Cart item not found")
+    await item.delete()
+    return cart_response(request, cart)
+
+
+@app.post("/cart/wishlist/<item_id:int>")
+async def cart_wishlist(request: Request, item_id: int) -> HTTPResponse:
+    cart = await get_cart(request)
+    item = await CartItem.objects.get(id=item_id, cart=cart.id) if cart else None
+    if not item:
+        raise NotFound("Cart item not found")
+
+    wishlist = wishlist_product_ids(request)
+    if item.product.id not in wishlist:
+        wishlist.append(item.product.id)
+    await item.delete()
+    result = cart_response(request, cart, "/cart")
+    result.cookies.add_cookie(
+        WISHLIST_COOKIE,
+        ",".join(str(product_id) for product_id in wishlist),
+        path="/",
+        max_age=int(SESSION_LIFETIME.total_seconds()),
+        httponly=True,
+        secure=request.scheme == "https",
+        samesite="Lax",
+    )
+    return result
+
+
+@app.post("/cart/discount")
+async def cart_discount(request: Request) -> HTTPResponse:
+    code = request.form.get("discount_code", "").strip()
+    message = (
+        "Discount codes aren't configured yet."
+        if code
+        else "Enter a discount code to apply it at checkout."
+    )
+    return response.redirect("/cart?" + urlencode({"discount_message": message}))
+
+
+@app.post("/cart/shipping")
+async def cart_shipping(request: Request) -> HTTPResponse:
+    postal_code = request.form.get("postal_code", "").strip()
+    message = (
+        "Shipping rates are calculated at checkout."
+        if postal_code
+        else "Enter a postal code to estimate shipping."
+    )
+    return response.redirect("/cart?" + urlencode({"shipping_message": message}))
 
 
 @app.get("/checkout")
 async def checkout(request: Request) -> HTTPResponse:
     return response.html(
-        CheckoutPage(items=cart_items(), title="Checkout").render(request=request)
+        CheckoutPage(
+            items=await cart_items(await get_cart(request)), title="Checkout"
+        ).render(request=request)
     )
 
 
@@ -655,7 +856,9 @@ async def customer_two_factor_disable(request: Request) -> HTTPResponse:
 
 @app.get("/favorites")
 async def favorites(request: Request) -> HTTPResponse:
-    saved = await products_by_slugs(("everyday-sneakers", "minimal-watch"))
+    product_ids = wishlist_product_ids(request)
+    saved = await Product.objects.filter(id__in=product_ids, active=True)
+    saved = await prepare_products(saved)
     return response.html(
         FavoritesPage(products=saved, title="Saved items").render(request=request)
     )

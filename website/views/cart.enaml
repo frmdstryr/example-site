@@ -4,6 +4,13 @@ from .base import BasePage
 
 enamldef CartPage(BasePage): page:
     attr items: list = []
+    attr upsells: list = []
+    attr subtotal = 0
+    attr tax = 0
+    attr total = 0
+    attr discount_message = ""
+    attr shipping_message = ""
+    attr message = ""
     Block:
         block = parent.content
         Main:
@@ -11,6 +18,11 @@ enamldef CartPage(BasePage): page:
             H1:
                 cls = "mb-4"
                 text = "Shopping cart"
+            Conditional:
+                condition << bool(page.message)
+                P:
+                    cls = "alert alert-warning"
+                    text << page.message
             Div:
                 cls = "row g-5"
                 Div:
@@ -20,26 +32,104 @@ enamldef CartPage(BasePage): page:
                         Looper:
                             iterable << page.items
                             Div:
-                                cls = "d-flex align-items-center border-bottom py-3"
-                                Img:
-                                    cls = "rounded object-fit-cover me-3 cart-image"
-                                    src = loop_item["image"]
-                                    alt = loop_item["name"]
+                                cls = "border-bottom py-4"
                                 Div:
-                                    cls = "flex-grow-1"
-                                    H2:
-                                        cls = "h6 mb-1"
-                                        text = loop_item["name"]
-                                    Span:
-                                        cls = "text-secondary"
-                                        text = "Qty: %s" % loop_item["quantity"]
-                                Strong:
-                                    text = "$%.2f" % (loop_item["price"] * loop_item["quantity"])
+                                    cls = "d-flex align-items-start gap-3"
+                                    Conditional:
+                                        condition << bool(loop_item["image"])
+                                        Img:
+                                            cls = "rounded object-fit-cover cart-image"
+                                            src = loop_item["image"]
+                                            alt = loop_item["name"]
+                                    Div:
+                                        cls = "flex-grow-1"
+                                        H2:
+                                            cls = "h5 mb-1"
+                                            text = loop_item["name"]
+                                        P:
+                                            cls = "text-secondary mb-2"
+                                            text = "$%.2f each" % loop_item["price"]
+                                        Conditional:
+                                            condition << bool(loop_item["config"])
+                                            P:
+                                                cls = "small text-secondary mb-2"
+                                                text = "Options: " + ", ".join(
+                                                    "%s: %s" % (key, value)
+                                                    for key, value in loop_item["config"].items()
+                                                )
+                                        Form:
+                                            cls = "d-flex flex-wrap gap-2 align-items-center mb-2"
+                                            action = "/cart/update/%s" % loop_item["id"]
+                                            method = "post"
+                                            Label:
+                                                cls = "small"
+                                                attrs = {"for": "quantity-%s" % loop_item["id"]}
+                                                text = "Qty"
+                                            Input:
+                                                cls = "form-control form-control-sm"
+                                                id = "quantity-%s" % loop_item["id"]
+                                                name = "quantity"
+                                                type = "number"
+                                                attrs = {
+                                                    "min": "1",
+                                                    "max": "99",
+                                                    "value": str(loop_item["quantity"]),
+                                                    "style": "width: 5rem",
+                                                }
+                                            Button:
+                                                cls = "btn btn-outline-dark btn-sm"
+                                                attrs = {"type": "submit"}
+                                                text = "Update"
+                                        Form:
+                                            cls = "d-flex flex-wrap gap-2 align-items-center"
+                                            action = "/cart/configure/%s" % loop_item["id"]
+                                            method = "post"
+                                            Label:
+                                                cls = "small"
+                                                attrs = {"for": "config-%s" % loop_item["id"]}
+                                                text = "Configuration (JSON)"
+                                            Input:
+                                                cls = "form-control form-control-sm"
+                                                id = "config-%s" % loop_item["id"]
+                                                name = "config"
+                                                type = "text"
+                                                attrs = {"value": loop_item["config_json"]}
+                                            Button:
+                                                cls = "btn btn-outline-secondary btn-sm"
+                                                attrs = {"type": "submit"}
+                                                text = "Save options"
+                                        Div:
+                                            cls = "d-flex gap-3 mt-2"
+                                            Form:
+                                                action = "/cart/wishlist/%s" % loop_item["id"]
+                                                method = "post"
+                                                Button:
+                                                    cls = "btn btn-link btn-sm p-0 text-secondary"
+                                                    attrs = {"type": "submit"}
+                                                    text = "Move to wishlist"
+                                            Form:
+                                                action = "/cart/remove/%s" % loop_item["id"]
+                                                method = "post"
+                                                Button:
+                                                    cls = "btn btn-link btn-sm p-0 text-danger"
+                                                    attrs = {"type": "submit"}
+                                                    text = "Remove"
+                                    Div:
+                                        cls = "text-end"
+                                        Div:
+                                            cls = "small text-secondary"
+                                            text = "Subtotal"
+                                        Strong:
+                                            text = "$%.2f" % loop_item["subtotal"]
                     Conditional:
                         condition << not bool(page.items)
                         P:
                             cls = "text-secondary"
                             text = "Your cart is empty."
+                        A:
+                            cls = "btn btn-outline-dark"
+                            href = "/shop"
+                            text = "Continue shopping"
                 Aside:
                     cls = "col-lg-4"
                     Div:
@@ -50,12 +140,115 @@ enamldef CartPage(BasePage): page:
                                 cls = "h5"
                                 text = "Order summary"
                             Div:
-                                cls = "d-flex justify-content-between fs-5 mb-3"
+                                cls = "d-flex justify-content-between py-2"
                                 Span:
-                                    text = "Total"
+                                    text = "Subtotal"
+                                Span:
+                                    text = "$%.2f" % page.subtotal
+                            Div:
+                                cls = "d-flex justify-content-between py-2"
+                                Span:
+                                    text = "Estimated tax"
+                                Span:
+                                    text = "$%.2f" % page.tax
+                            P:
+                                cls = "small text-secondary"
+                                text = "Taxes and delivery costs are calculated at checkout."
+                            A:
+                                cls = "d-inline-block mb-3"
+                                href = "#discount-code"
+                                text = "Have a discount code?"
+                            Form:
+                                id = "discount-code"
+                                cls = "mb-3"
+                                action = "/cart/discount"
+                                method = "post"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "discount-input"}
+                                    text = "Discount code"
+                                Div:
+                                    cls = "input-group"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "discount-input"
+                                        name = "discount_code"
+                                        type = "text"
+                                    Button:
+                                        cls = "btn btn-outline-dark"
+                                        attrs = {"type": "submit"}
+                                        text = "Apply"
+                            Conditional:
+                                condition << bool(page.discount_message)
+                                P:
+                                    cls = "small text-secondary"
+                                    text << page.discount_message
+                            Form:
+                                cls = "border-top pt-3 mb-3"
+                                action = "/cart/shipping"
+                                method = "post"
+                                Label:
+                                    cls = "form-label"
+                                    attrs = {"for": "postal-code"}
+                                    text = "Estimate shipping"
+                                Div:
+                                    cls = "input-group"
+                                    Input:
+                                        cls = "form-control"
+                                        id = "postal-code"
+                                        name = "postal_code"
+                                        type = "text"
+                                        attrs = {"placeholder": "Postal code"}
+                                    Button:
+                                        cls = "btn btn-outline-dark"
+                                        attrs = {"type": "submit"}
+                                        text = "Estimate"
+                            Conditional:
+                                condition << bool(page.shipping_message)
+                                P:
+                                    cls = "small text-secondary"
+                                    text << page.shipping_message
+                            Div:
+                                cls = "d-flex justify-content-between border-top pt-3 mb-3 fs-5"
+                                Span:
+                                    text = "Cart total"
                                 Strong:
-                                    text << "$%.2f" % sum(item["price"] * item["quantity"] for item in page.items)
+                                    text = "$%.2f" % page.total
                             A:
                                 cls = "btn btn-dark w-100"
                                 href = "/checkout"
                                 text = "Continue to checkout"
+            Conditional:
+                condition << bool(page.upsells)
+                Section:
+                    cls = "pt-5"
+                    H2:
+                        cls = "h3 mb-4"
+                        text = "Recommended for you"
+                    Div:
+                        cls = "row row-cols-1 row-cols-md-3 g-4"
+                        Looper:
+                            iterable << page.upsells
+                            Div:
+                                cls = "col"
+                                Article:
+                                    cls = "card h-100 border-0 shadow-sm"
+                                    A:
+                                        href = "/products/%s" % loop_item.slug
+                                        Conditional:
+                                            condition << bool(loop_item.images)
+                                            Img:
+                                                cls = "card-img-top"
+                                                src = loop_item.images[0].url
+                                                alt = loop_item.name
+                                    Div:
+                                        cls = "card-body"
+                                        H3:
+                                            cls = "h6"
+                                            A:
+                                                cls = "link-dark text-decoration-none"
+                                                href = "/products/%s" % loop_item.slug
+                                                text = loop_item.name
+                                        P:
+                                            cls = "mb-0"
+                                            text = "$%.2f" % loop_item.price

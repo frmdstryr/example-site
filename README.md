@@ -11,7 +11,7 @@ pip install -r requirements.txt
 python -m website.app
 ```
 
-Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Account creation, login, logout, and password reset use database-backed `User` records. Password reset emails require `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `PUBLIC_BASE_URL`; configure `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, and `SMTP_STARTTLS` as needed. Cart data remains in-memory demo data, and contact and checkout forms do not submit orders or process payments.
+Open <http://localhost:8000>. The catalog reads products and categories from the configured database; load the example records below to populate it. Account creation, login, logout, password reset, and carts use database-backed records. Guest carts are associated with an opaque browser cookie, and wishlist entries are stored in a browser cookie. Taxes, shipping rates, and discount codes are not configured, so the cart shows their checkout status without applying estimates or discounts. Password reset emails require `SMTP_HOST`, `SMTP_FROM_EMAIL`, and `PUBLIC_BASE_URL`; configure `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_USE_SSL`, and `SMTP_STARTTLS` as needed. Contact and checkout forms do not submit orders or process payments.
 Customers can opt into authenticator-app two-factor authentication during signup or later from their account page. Setup remains pending until a scanned TOTP code is verified; sign-in then requires a password and a six-digit authenticator code.
 
 ## Load example products
@@ -38,7 +38,8 @@ pytest
 - `/` — storefront home
 - `/shop` and `/category/<category>` — catalog / category listing
 - `/products/<slug>` — product details
-- `/cart` and `/checkout` — cart and checkout flow mockups
+- `/cart` — database-backed cart, item configuration, wishlist, and recommendations
+- `/checkout` — checkout form mockup; no order or payment is processed
 - `/favorites` and `/compare` — saved items and product comparison
 - `/customer/account/login/` — sign-in form
 - `/customer/account/create/` — account registration

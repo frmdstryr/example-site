@@ -44,6 +44,18 @@ enamldef ProductGrid(Div): grid:
                             cls = "btn btn-outline-dark btn-sm"
                             href = "/products/%s" % loop_item.slug
                             text = "View"
+                    Form:
+                        cls = "card-footer bg-white border-0 pt-0"
+                        action = "/cart/add/%s" % loop_item.id
+                        method = "post"
+                        Input:
+                            name = "config"
+                            type = "hidden"
+                            attrs = {"value": "{}"}
+                        Button:
+                            cls = "btn btn-dark btn-sm w-100"
+                            attrs = {"type": "submit"}
+                            text = "Add to cart"
 
 
 enamldef CatalogPage(BasePage): page:
@@ -134,11 +146,22 @@ enamldef ProductPage(BasePage): page:
                     P:
                         cls = "text-secondary mb-4"
                         text << page.product.description
-                    Div:
+                    Form:
                         cls = "d-flex gap-2"
+                        action = "/cart/add/%s" % page.product.id
+                        method = "post"
+                        Input:
+                            name = "config"
+                            type = "hidden"
+                            attrs = {"value": "{}"}
+                        Input:
+                            cls = "form-control"
+                            name = "quantity"
+                            type = "number"
+                            attrs = {"min": "1", "max": "99", "value": "1", "style": "max-width: 6rem"}
                         Button:
                             cls = "btn btn-dark btn-lg flex-grow-1"
-                            attrs = {"type": "button"}
+                            attrs = {"type": "submit"}
                             text = "Add to cart"
                         A:
                             cls = "btn btn-outline-dark btn-lg"
