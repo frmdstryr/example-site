@@ -1,7 +1,8 @@
 sanic>=24.6,<26
 git+https://github.com/codelv/enaml-web@master
-git+https://github.com/codelv/atom-db@sa-2
+git+https://github.com/codelv/atom-db@master
 sqlalchemy[asyncio]>=2.1.10
 aiosqlite
+aiosmtplib
 PyYAML>=6.0
 qrcode[pil]>=7.4,<9

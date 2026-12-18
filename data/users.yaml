@@ -1,0 +1,178 @@
+users:
+  - id: 1
+    name: Alice Johnson
+    email: alice.johnson@example.com
+    enabled: true
+    verified: true
+    addresses:
+      - id: 1
+        first_name: Alice
+        last_name: Johnson
+        company: null
+        phone_number: "555-0101"
+        street_address: "123 Maple Street"
+        state: CA
+        city: Los Angeles
+        zipcode: "90001"
+      - id: 2
+        first_name: Alice
+        last_name: Johnson
+        company: Johnson & Associates
+        phone_number: "555-0202"
+        street_address: "456 Oak Avenue, Suite 300"
+        state: NY
+        city: New York
+        zipcode: "10001"
+      - id: 3
+        first_name: Alice
+        last_name: Johnson
+        company: null
+        phone_number: "555-0303"
+        street_address: "789 Pine Road"
+        state: TX
+        city: Houston
+        zipcode: "77001"
+
+  - id: 2
+    name: Bob Smith
+    email: bob.smith@example.com
+    enabled: true
+    verified: false
+    addresses: []
+
+  - id: 3
+    name: Carol Williams
+    email: carol.williams@example.com
+    enabled: false
+    verified: false
+    addresses:
+      - id: 4
+        first_name: Carol
+        last_name: Williams
+        company: Williams Consulting
+        phone_number: "555-0404"
+        street_address: "321 Elm Boulevard"
+        state: IL
+        city: Chicago
+        zipcode: "60601"
+
+  - id: 4
+    name: David Brown
+    email: david.brown@example.com
+    enabled: true
+    verified: true
+    addresses:
+      - id: 5
+        first_name: David
+        last_name: Brown
+        company: null
+        phone_number: "555-0505"
+        street_address: "654 Cedar Lane"
+        state: WA
+        city: Seattle
+        zipcode: "98101"
+      - id: 6
+        first_name: David
+        last_name: Brown
+        company: Brown Enterprises
+        phone_number: "555-0606"
+        street_address: "987 Birch Drive"
+        state: WA
+        city: Tacoma
+        zipcode: "98401"
+
+  - id: 5
+    name: Eve Davis
+    email: eve.davis@example.com
+    enabled: false
+    verified: true
+    addresses:
+      - id: 7
+        first_name: Eve
+        last_name: Davis
+        company: null
+        phone_number: "555-0707"
+        street_address: "159 Walnut Street"
+        state: CO
+        city: Denver
+        zipcode: "80201"
+
+  - id: 6
+    name: Frank Miller
+    email: frank.miller@example.com
+    enabled: true
+    verified: false
+    addresses: []
+
+  - id: 7
+    name: Grace Wilson
+    email: grace.wilson@example.com
+    enabled: true
+    verified: true
+    addresses:
+      - id: 8
+        first_name: Grace
+        last_name: Wilson
+        company: Wilson Tech
+        phone_number: "555-0808"
+        street_address: "753 Spruce Way"
+        state: MA
+        city: Boston
+        zipcode: "02101"
+      - id: 9
+        first_name: Grace
+        last_name: Wilson
+        company: null
+        phone_number: "555-0909"
+        street_address: "864 Ash Court"
+        state: MA
+        city: Cambridge
+        zipcode: "02139"
+      - id: 10
+        first_name: Grace
+        last_name: Wilson
+        company: Wilson Tech
+        phone_number: "555-1010"
+        street_address: "246 Cherry Hill Road"
+        state: CA
+        city: San Francisco
+        zipcode: "94102"
+
+  - id: 8
+    name: Henry Taylor
+    email: henry.taylor@example.com
+    enabled: false
+    verified: false
+    addresses: []
+
+  - id: 9
+    name: Iris Anderson
+    email: iris.anderson@example.com
+    enabled: true
+    verified: true
+    addresses:
+      - id: 11
+        first_name: Iris
+        last_name: Anderson
+        company: null
+        phone_number: "555-1111"
+        street_address: "135 Poplar Street"
+        state: FL
+        city: Miami
+        zipcode: "33101"
+
+  - id: 10
+    name: Jack Thomas
+    email: jack.thomas@example.com
+    enabled: true
+    verified: false
+    addresses:
+      - id: 12
+        first_name: Jack
+        last_name: Thomas
+        company: Thomas & Sons
+        phone_number: "555-1212"
+        street_address: "951 Redwood Circle"
+        state: OR
+        city: Portland
+        zipcode: "97201"

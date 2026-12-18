@@ -355,7 +355,7 @@ enamldef CustomerCreateAccountPage(BasePage): page:
                                         type = "password"
                                         attrs = {"autocomplete": "new-password", "required": "required"}
                                 Div:
-                                    cls = "form-check mb-4"
+                                    cls = "form-check mb-3"
                                     Input:
                                         cls = "form-check-input"
                                         id = "create-enable-two-factor"
@@ -365,7 +365,42 @@ enamldef CustomerCreateAccountPage(BasePage): page:
                                     Label:
                                         cls = "form-check-label"
                                         attrs = {"for": "create-enable-two-factor"}
-                                        text = "Set up two-factor authentication with an authenticator app"
+                                        text = "Setup two factor authentication"
+                                Div:
+                                    cls = "form-check mb-3"
+                                    Input:
+                                        cls = "form-check-input"
+                                        id = "newsletter-signup"
+                                        name = "newsletter"
+                                        type = "checkbox"
+                                    Label:
+                                        cls = "form-check-label"
+                                        attrs = {"for": "newsletter-signup"}
+                                        text = "Sign me up for the newsletter"
+                                Div:
+                                    cls = "form-check mb-4"
+                                    Input:
+                                        cls = "form-check-input"
+                                        id = "remote-assistance"
+                                        name = "remote_assistance"
+                                        type = "checkbox"
+                                    Label:
+                                        cls = "form-check-label"
+                                        attrs = {"for": "remote-assistance"}
+                                        text = "Allow remote shopping assistance"
+                                Div:
+                                    cls = "border rounded p-3 mb-4 bg-light"
+                                    Div:
+                                        cls = "form-check"
+                                        Input:
+                                            cls = "form-check-input"
+                                            id = "bot-verification"
+                                            name = "bot_verification"
+                                            type = "checkbox"
+                                        Label:
+                                            cls = "form-check-label"
+                                            attrs = {"for": "bot-verification"}
+                                            text = "I'm not a robot"
                                 Button:
                                     cls = "btn btn-dark w-100"
                                     type = "submit"

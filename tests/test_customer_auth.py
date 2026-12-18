@@ -1,3 +1,7 @@
+import base64
+import hashlib
+import hmac
+import time
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 from urllib.parse import parse_qs, urlparse
@@ -6,10 +10,6 @@ import pytest
 import pytest_asyncio
 from atomdb.sql import SQLModelManager
 from sqlalchemy.ext.asyncio import create_async_engine
-import base64
-import hashlib
-import hmac
-import time
 
 from website import settings
 from website.app import (
@@ -26,15 +26,14 @@ from website.app import (
     customer_two_factor_setup,
     customer_two_factor_verify_submit,
 )
-from website.auth import hash_password, verify_password
+from website.auth import hash_password, verify_password, verify_totp
 from website.models import api
 from website.models.user import (
-    PasswordResetToken,
     User,
+    UserPasswordResetToken,
     UserSession,
-    UserTwoFactor,
+    UserTwoFactorMethod,
 )
-from website.totp import verify_totp
 
 
 def _totp_code(secret, at_time=None):
@@ -155,7 +154,7 @@ async def test_two_factor_signup_setup_and_login_challenge(database):
         )
     )
     user = await User.objects.get(email="2fa@example.com")
-    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    two_factor = await UserTwoFactorMethod.objects.get(user=user.id)
     assert created.status == 302
     assert two_factor.pending_secret
     assert not two_factor.enabled
@@ -177,7 +176,7 @@ async def test_two_factor_signup_setup_and_login_challenge(database):
         )
     )
     assert enabled.status == 200
-    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    two_factor = await UserTwoFactorMethod.objects.get(user=user.id)
     assert two_factor.enabled
     assert not two_factor.pending_secret
 
@@ -237,7 +236,7 @@ async def test_two_factor_can_be_enabled_and_disabled_from_account_settings(data
         SimpleNamespace(cookies=request_cookies, scheme="http")
     )
     assert setup.status == 302
-    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    two_factor = await UserTwoFactorMethod.objects.get(user=user.id)
     assert two_factor.pending_secret
 
     enabled = await customer_two_factor_enable(
@@ -248,7 +247,7 @@ async def test_two_factor_can_be_enabled_and_disabled_from_account_settings(data
         )
     )
     assert enabled.status == 200
-    two_factor = await UserTwoFactor.objects.get(user=user.id)
+    two_factor = await UserTwoFactorMethod.objects.get(user=user.id)
     assert two_factor.enabled
 
     disabled = await customer_two_factor_disable(
@@ -259,7 +258,7 @@ async def test_two_factor_can_be_enabled_and_disabled_from_account_settings(data
         )
     )
     assert disabled.status == 200
-    assert await UserTwoFactor.objects.get(user=user.id) is None
+    assert await UserTwoFactorMethod.objects.get(user=user.id) is None
 
 
 @pytest.mark.asyncio
@@ -307,7 +306,7 @@ async def test_password_reset_sends_one_time_link_and_revokes_sessions(
 
     reset_url = send_email.await_args.args[1]
     token = parse_qs(urlparse(reset_url).query)["token"][0]
-    reset_record = await PasswordResetToken.objects.get(user=user.id)
+    reset_record = await UserPasswordResetToken.objects.get(user=user.id)
     assert reset_record.token_hash != token
     reset_form = await customer_reset_password(SimpleNamespace(args={"token": token}))
     assert reset_form.status == 200
@@ -337,7 +336,7 @@ async def test_password_reset_sends_one_time_link_and_revokes_sessions(
     assert verify_password("new password", user.hashed_password)
     assert not verify_password("old password", user.hashed_password)
     assert await UserSession.objects.filter(user=user.id) == []
-    assert await PasswordResetToken.objects.get(user=user.id) is None
+    assert await UserPasswordResetToken.objects.get(user=user.id) is None
 
     reused = await customer_reset_password_submit(
         SimpleNamespace(

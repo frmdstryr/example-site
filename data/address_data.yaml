@@ -1,0 +1,309 @@
+# address_data.yaml
+# Countries and states for populating a test database
+
+countries:
+  - id: 1
+    name: United States
+    code: US
+    zipcode_pattern: "^[0-9]{5}(-[0-9]{4})?$"
+
+states:
+  - id: 1
+    name: Alabama
+    code: AL
+    zipcode_pattern: "^35[0-9]{4}(-[0-9]{4})?$"
+    country: US
+
+  - id: 2
+    name: Alaska
+    code: AK
+    zipcode_pattern: "^99[5-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 3
+    name: Arizona
+    code: AZ
+    zipcode_pattern: "^85[0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 4
+    name: Arkansas
+    code: AR
+    zipcode_pattern: "^7[1-2][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 5
+    name: California
+    code: CA
+    zipcode_pattern: "^9[0-6][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 6
+    name: Colorado
+    code: CO
+    zipcode_pattern: "^8[0-1][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 7
+    name: Connecticut
+    code: CT
+    zipcode_pattern: "^0[6][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 8
+    name: Delaware
+    code: DE
+    zipcode_pattern: "^19[0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 9
+    name: Florida
+    code: FL
+    zipcode_pattern: "^(32[0-9]|33[0-9|34[0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 10
+    name: Georgia
+    code: GA
+    zipcode_pattern: "^3[0-1][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 11
+    name: Hawaii
+    code: HI
+    zipcode_pattern: "^96[7-8][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 12
+    name: Idaho
+    code: ID
+    zipcode_pattern: "^(83[2-8]|83[48])0[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 13
+    name: Illinois
+    code: IL
+    zipcode_pattern: "^6[0-2][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 14
+    name: Indiana
+    code: IN
+    zipcode_pattern: "^(46[0-9]|47[0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 15
+    name: Iowa
+    code: IA
+    zipcode_pattern: "^(5[0-2][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 16
+    name: Kansas
+    code: KS
+    zipcode_pattern: "^6[6-7][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 17
+    name: Kentucky
+    code: KY
+    zipcode_pattern: "^4[0-2][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 18
+    name: Louisiana
+    code: LA
+    zipcode_pattern: "^(70[0-9]|71[0-8])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 19
+    name: Maine
+    code: ME
+    zipcode_pattern: "^0[3-4][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 20
+    name: Maryland
+    code: MD
+    zipcode_pattern: "^2[0-1][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 21
+    name: Massachusetts
+    code: MA
+    zipcode_pattern: "^0[1-2][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 22
+    name: Michigan
+    code: MI
+    zipcode_pattern: "^(4[8-9][0-9]|49[0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 23
+    name: Minnesota
+    code: MN
+    zipcode_pattern: "^5[5-6][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 24
+    name: Mississippi
+    code: MS
+    zipcode_pattern: "^(38[6-9]|39[0-7])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 25
+    name: Missouri
+    code: MO
+    zipcode_pattern: "^(6[3-6][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 26
+    name: Montana
+    code: MT
+    zipcode_pattern: "^59[0-7][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 27
+    name: Nebraska
+    code: NE
+    zipcode_pattern: "^(6[8-9][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 28
+    name: Nevada
+    code: NV
+    zipcode_pattern: "^(89[0-8])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 29
+    name: New Hampshire
+    code: NH
+    zipcode_pattern: "^0[3][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 30
+    name: New Jersey
+    code: NJ
+    zipcode_pattern: "^(0[7-8][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 31
+    name: New Mexico
+    code: NM
+    zipcode_pattern: "^(87[0-9]|88[0-4])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 32
+    name: New York
+    code: NY
+    zipcode_pattern: "^(1[0-4][0-9]|09|10)[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 33
+    name: North Carolina
+    code: NC
+    zipcode_pattern: "^(2[7-8][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 34
+    name: North Dakota
+    code: ND
+    zipcode_pattern: "^58[0-6][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 35
+    name: Ohio
+    code: OH
+    zipcode_pattern: "^(4[3-5][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 36
+    name: Oklahoma
+    code: OK
+    zipcode_pattern: "^(73[0-9]|74[0-8])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 37
+    name: Oregon
+    code: OR
+    zipcode_pattern: "^97[0-9][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 38
+    name: Pennsylvania
+    code: PA
+    zipcode_pattern: "^1[5-9][0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 39
+    name: Rhode Island
+    code: RI
+    zipcode_pattern: "^02[8-9][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 40
+    name: South Carolina
+    code: SC
+    zipcode_pattern: "^(29[0-8])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 41
+    name: South Dakota
+    code: SD
+    zipcode_pattern: "^(57[0-6])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 42
+    name: Tennessee
+    code: TN
+    zipcode_pattern: "^(37[0-9]|38[0-5])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 43
+    name: Texas
+    code: TX
+    zipcode_pattern: "^(7[5-9][0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 44
+    name: Utah
+    code: UT
+    zipcode_pattern: "^84[0-7][0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 45
+    name: Vermont
+    code: VT
+    zipcode_pattern: "^05[0-9]{3}(-[0-9]{4})?$"
+    country: US
+
+  - id: 46
+    name: Virginia
+    code: VA
+    zipcode_pattern: "^(2[0-4][0-9]|22[0-3])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 47
+    name: Washington
+    code: WA
+    zipcode_pattern: "^(98[0-9]|99[0-4])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 48
+    name: West Virginia
+    code: WV
+    zipcode_pattern: "^(2[4-6][0-9]|25[0-9]|26[0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 49
+    name: Wisconsin
+    code: WI
+    zipcode_pattern: "^(53[0-9]|54[0-9])[0-9]{2}(-[0-9]{4})?$"
+    country: US
+
+  - id: 50
+    name: Wyoming
+    code: WY
+    zipcode_pattern: "^82[0-9]{3}(-[0-9]{4})?$"
+    country: US

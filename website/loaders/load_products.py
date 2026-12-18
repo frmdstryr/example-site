@@ -12,8 +12,9 @@ from website.models import api  # noqa: F401
 from website.models.category import Category
 from website.models.product import Product, ProductCategory, ProductImage
 
-
-DEFAULT_DATA_FILE = Path(__file__).resolve().parent.parent / "data" / "products.yaml"
+DEFAULT_DATA_FILE = (
+    Path(__file__).resolve().parent.parent.parent / "data" / "products.yaml"
+)
 
 
 def load_data(path):

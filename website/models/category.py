@@ -1,13 +1,16 @@
-from atom.api import Int, Str, Bytes, Typed, ForwardInstance
-from atomdb.sql import SQLModel, Relation
+from atom.api import Bytes, ForwardInstance, Int, Str, Typed
+from atomdb.sql import Relation, SQLModel
+
 
 def _get_product_model():
     from .product import Product
+
     return Product
 
 
 def _get_product_category_model():
     from .product import ProductCategory
+
     return ProductCategory
 
 
